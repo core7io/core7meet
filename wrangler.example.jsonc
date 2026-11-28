@@ -1,0 +1,73 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "core7meet",
+	// Your Cloudflare account ID.
+	"account_id": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+	"main": "./worker/index.ts",
+	"compatibility_date": "2026-11-05",
+	"compatibility_flags": ["nodejs_compat"],
+	"workers_dev": false,
+	// Replace with your domain, or remove "routes" and set "workers_dev": true.
+	"routes": [{ "pattern": "meet.example.com", "custom_domain": true }],
+	"assets": {
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/*", "!/cards/*", "!/*.png", "!/*.ico", "!/*.webmanifest"]
+	},
+	"vars": {
+		// Required deployment vars (non-secret values can live here instead of secrets):
+		"CLOUDFLARE_ACCOUNT_ID": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+		"REALTIMEKIT_APP_ID": "REPLACE_WITH_REALTIMEKIT_APP_ID",
+		"OWNER_EMAIL": "owner@example.com",
+		"RTK_HOST_PRESET": "meet_host",
+		"RTK_GUEST_PRESET": "meet_guest",
+		"RECORDING_PREFIX": "meet",
+		"RECORDINGS_BUCKET": "meet-recordings",
+
+		// Branding (aligned with core7web site look tokens):
+		"BRAND_NAME": "Core7 Meet"
+		// "BRAND_LOGO_URL": "https://example.com/logo.png",
+		// "BRAND_ACCENT": "#0a7cfe",
+		// "BRAND_INK": "#0d1b33",
+		// "BRAND_HEADING": "sans", // "sans" or "serif"
+		// "BRAND_PARENT_NAME": "My Site",
+		// "BRAND_PARENT_URL": "https://example.com",
+
+		// Optional Cloudflare Access emailed-code fallback on /owner/login:
+		// "ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		// "ACCESS_AUD": "REPLACE_WITH_ACCESS_AUD",
+
+		// Optional Ed25519 public key (43-char base64url) for single-use host handoff:
+		// "HANDOFF_PUBLIC_KEY": "REPLACE_WITH_ED25519_PUBLIC_KEY"
+	},
+	"secrets": {
+		// Required secrets (set via stdin with `pnpm wrangler secret put <NAME>`):
+		// - REALTIMEKIT_API_TOKEN (Cloudflare API token with Realtime Admin)
+		// - SESSION_SECRET (at least 32 random characters)
+		// Optional secrets:
+		// - OWNER_BOOTSTRAP_SECRET (at least 24 chars; for first-run setup without Access)
+		// - R2_ACCESS_KEY_ID & R2_SECRET_ACCESS_KEY (for RealtimeKit recordings in R2)
+		// - API_TOKEN (at least 24 chars; for server-to-server integration)
+		"required": ["REALTIMEKIT_API_TOKEN", "SESSION_SECRET"]
+	},
+	"durable_objects": {
+		"bindings": [
+			{ "name": "MEETING_ROOMS", "class_name": "MeetingRoom" },
+			{ "name": "ROOM_DIRECTORY", "class_name": "RoomDirectory" },
+			{ "name": "OWNER_ACCOUNTS", "class_name": "OwnerAccount" }
+		]
+	},
+	"r2_buckets": [
+		{ "binding": "RECORDINGS", "bucket_name": "meet-recordings" },
+		{ "binding": "FILES", "bucket_name": "meet-files" }
+	],
+	// Existing deployments upgrading from older schemas must retain their prior migration tags.
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["MeetingRoom", "RoomDirectory", "OwnerAccount"] }
+	],
+	"observability": {
+		"enabled": true,
+		"logs": { "head_sampling_rate": 1 },
+		"traces": { "enabled": true, "head_sampling_rate": 0.1 }
+	}
+}

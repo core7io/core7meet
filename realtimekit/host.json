@@ -1,0 +1,112 @@
+{
+	"name": "meet_host",
+	"permissions": {
+		"can_accept_production_requests": false,
+		"can_edit_display_name": true,
+		"accept_waiting_requests": true,
+		"disable_participant_audio": true,
+		"disable_participant_screensharing": true,
+		"disable_participant_video": true,
+		"can_spotlight": true,
+		"kick_participant": true,
+		"pin_participant": true,
+		"can_record": false,
+		"can_livestream": false,
+		"waiting_room_type": "SKIP",
+		"plugins": {
+			"can_close": false,
+			"can_start": false,
+			"can_edit_config": false,
+			"config": {}
+		},
+		"polls": {
+			"can_create": false,
+			"can_vote": false,
+			"can_view": false
+		},
+		"media": {
+			"video": {
+				"can_produce": "ALLOWED"
+			},
+			"audio": {
+				"can_produce": "ALLOWED"
+			},
+			"screenshare": {
+				"can_produce": "ALLOWED"
+			}
+		},
+		"chat": {
+			"public": {
+				"can_send": true,
+				"text": true,
+				"files": true
+			},
+			"private": {
+				"can_send": false,
+				"can_receive": false,
+				"text": false,
+				"files": false
+			}
+		},
+		"hidden_participant": false,
+		"is_recorder": false,
+		"recorder_type": "NONE",
+		"show_participant_list": true,
+		"can_change_participant_permissions": true,
+		"connected_meetings": {
+			"can_alter_connected_meetings": false,
+			"can_switch_connected_meetings": false,
+			"can_switch_to_parent_meeting": false
+		}
+	},
+	"ui": {
+		"design_tokens": {
+			"border_radius": "rounded",
+			"border_width": "thin",
+			"spacing_base": 4,
+			"theme": "dark",
+			"colors": {
+				"brand": {
+					"300": "#004fb5",
+					"400": "#0064e0",
+					"500": "#0a7cfe",
+					"600": "#59a3ff",
+					"700": "#8ec4ff"
+				},
+				"background": {
+					"600": "#3f3f46",
+					"700": "#27272a",
+					"800": "#18181b",
+					"900": "#111113",
+					"1000": "#09090b"
+				},
+				"danger": "#FF2D2D",
+				"text": "#f4f4f5",
+				"text_on_brand": "#ffffff",
+				"success": "#62A504",
+				"video_bg": "#18181b",
+				"warning": "#FFCD07"
+			}
+		},
+		"config_diff": {}
+	},
+	"config": {
+		"view_type": "GROUP_CALL",
+		"media": {
+			"video": {
+				"quality": "hd",
+				"frame_rate": 24,
+				"simulcast": true
+			},
+			"screenshare": {
+				"quality": "fhd",
+				"frame_rate": 15
+			}
+		},
+		"max_video_streams": {
+			"mobile": 4,
+			"desktop": 9
+		},
+		"max_screenshare_count": 1
+	}
+}

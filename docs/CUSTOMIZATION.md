@@ -1,0 +1,60 @@
+# Customization and branding
+
+Core7 Meet reads all branding and feature flags from Worker environment variables at runtime, so you can rebrand an instance without editing source code.
+
+## Brand variables
+
+The variable names and semantics align with `core7web`'s site look configuration (`name`, `logo`, `ink`, `accent`, `heading`), plus optional parent-site navigation:
+
+| Variable            | Default      | Description                                                                                                                   |
+| ------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `BRAND_NAME`        | `Core7 Meet` | App title, `<title>`, `og:site_name`, TOTP issuer, and `.ics` calendar `PRODID` (up to 80 chars).                             |
+| `BRAND_LOGO_URL`    | `null`       | Root-relative (`/logo.png`) or `https://` logo URL shown in the header, favicons, and RealtimeKit presets (via `pnpm setup`). |
+| `BRAND_ACCENT`      | `#0a7cfe`    | 6-digit hex color (`#rrggbb` or `rrggbb`). Derives the full 300–700 button/focus/RealtimeKit palette automatically.           |
+| `BRAND_INK`         | `#0d1b33`    | 6-digit hex color for primary text in light mode. Dark mode retains high-contrast light text automatically.                   |
+| `BRAND_HEADING`     | `sans`       | Heading typeface style: `sans` (Archivo Variable) or `serif`.                                                                 |
+| `BRAND_PARENT_NAME` | `null`       | Label for the back link in headers when `BRAND_PARENT_URL` is set (defaults to the URL's hostname).                           |
+| `BRAND_PARENT_URL`  | `null`       | Optional `http://` or `https://` link back to your main website.                                                              |
+
+Invalid hex colors or unsafe URLs (such as `javascript:` or protocol-relative `//`) are ignored and fall back to safe defaults.
+
+### First-paint injection
+
+When the Worker serves an HTML page, `worker/preview.ts` rewrites `<title>`, `application-name`, optional icon `<link>` tags, and embeds `window.__MEET_CONFIG__` in `<head>` with `Cache-Control: no-cache` so branding applies immediately with no flash. Non-HTML static files are returned untouched.
+
+## Custom room backgrounds
+
+You can keep instance-specific or private room backgrounds completely out of source control:
+
+1. Open **Your meetings** → expand **Room settings** on a room.
+2. Click **Upload background** and choose an `.svg`, `.png`, `.jpg`, or `.webp` file up to 5 MB.
+3. The background is stored in the room's `FILES` R2 bucket (`rooms/<meeting id>/background`) and served via `/api/meetings/:id/background` **only to the owner and guests holding that room's team link**.
+
+Security and privacy details:
+
+- Backgrounds are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`, `X-Content-Type-Options: nosniff`, and `Vary: Cookie`.
+- Public link previews (`/<name>`) for rooms with a custom background always use `/cards/default.png` so private room art is never exposed to link scrapers.
+
+## Built-in themes & link-preview cards
+
+Built-in themes live in `worker/themes/` (currently `blueprint`), mapped in `worker/themes.ts` and `src/themes.ts`.
+
+To regenerate link-preview cards (`public/cards/*.png`, 1200×630) for your brand name/logo or after editing `worker/themes/*.svg`:
+
+```sh
+BRAND_NAME="My Meet" BRAND_LOGO=./path/to/logo.png node scripts/render-cards.mjs
+```
+
+This writes `public/cards/default.png` and one `.png` per built-in theme SVG (stripping `<title>` and `<text>` elements from SVGs).
+
+## RealtimeKit call presets
+
+`realtimekit/host.json` and `realtimekit/guest.json` define call permissions, video/screenshare quality, and RealtimeKit UI design tokens.
+
+Run `pnpm setup` with `BRAND_ACCENT` and/or an `https://` `BRAND_LOGO_URL` to apply matching design tokens and logo directly to your RealtimeKit app presets:
+
+```sh
+CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... BRAND_ACCENT="#16a34a" BRAND_LOGO_URL="https://meet.example.com/logo.png" pnpm setup
+```
+
+To customize preset names (`RTK_HOST_PRESET`, `RTK_GUEST_PRESET`), recording filename prefix (`RECORDING_PREFIX`), or recording bucket (`RECORDINGS_BUCKET`), set those in `vars` and pass the same env vars to `pnpm setup`.

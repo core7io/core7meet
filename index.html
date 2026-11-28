@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Core7 Meet</title>
+		<meta name="application-name" content="Core7 Meet" />
+		<meta name="apple-mobile-web-app-title" content="Core7 Meet" />
+		<meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#070d1f" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=icon2" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=icon2" />
+		<link rel="shortcut icon" href="/favicon.ico?v=icon2" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=icon2" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<script>
+			// Apply the saved theme, or the system's, before the first paint.
+			// src/theme.ts owns the same rule after the app starts.
+			;(() => {
+				let choice = null
+				try {
+					choice = localStorage.getItem('theme')
+				} catch {}
+				const dark =
+					choice === 'dark' ||
+					(choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+				document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+			})()
+		</script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

@@ -1,0 +1,34 @@
+# Copy to .dev.vars for `pnpm dev`. Never commit real values.
+
+# Required
+CLOUDFLARE_ACCOUNT_ID=REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID
+REALTIMEKIT_APP_ID=REPLACE_WITH_REALTIMEKIT_APP_ID
+OWNER_EMAIL=owner@example.com
+REALTIMEKIT_API_TOKEN=REPLACE_WITH_A_REALTIME_ADMIN_API_TOKEN
+SESSION_SECRET=REPLACE_WITH_AT_LEAST_32_RANDOM_CHARACTERS
+
+# Optional: first-run owner setup without Cloudflare Access (at least 24 characters)
+# OWNER_BOOTSTRAP_SECRET=REPLACE_WITH_A_RANDOM_BOOTSTRAP_SECRET
+
+# Optional: meeting recordings uploaded by RealtimeKit to R2
+# R2_ACCESS_KEY_ID=REPLACE_WITH_R2_ACCESS_KEY_ID
+# R2_SECRET_ACCESS_KEY=REPLACE_WITH_R2_SECRET_ACCESS_KEY
+# RECORDINGS_BUCKET=meet-recordings
+# RECORDING_PREFIX=meet
+
+# Optional: Cloudflare Access emailed-code sign-in fallback
+# ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+# ACCESS_AUD=REPLACE_WITH_ACCESS_AUD
+
+# Optional: server-to-server automation and signed host handoff (e.g. core7web)
+# API_TOKEN=REPLACE_WITH_AT_LEAST_24_CHARACTER_API_TOKEN
+# HANDOFF_PUBLIC_KEY=REPLACE_WITH_43_CHAR_BASE64URL_ED25519_PUBLIC_KEY
+
+# Optional: branding
+# BRAND_NAME=Core7 Meet
+# BRAND_LOGO_URL=/core7-icon.png
+# BRAND_ACCENT=#0a7cfe
+# BRAND_INK=#0d1b33
+# BRAND_HEADING=sans
+# BRAND_PARENT_NAME=My Site
+# BRAND_PARENT_URL=https://example.com

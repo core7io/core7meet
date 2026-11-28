@@ -1,0 +1,48 @@
+import type { ReactNode } from 'react'
+
+/** A short message in a muted box. */
+export function Notice({ children }: { children: ReactNode }) {
+	return <p className="rounded-lg bg-sunken p-3 text-sm text-ink">{children}</p>
+}
+
+/** A titled part of a page, with the owner's controls beside the title. */
+export function Section({
+	title,
+	actions,
+	children,
+}: {
+	title: string
+	actions?: ReactNode
+	children: ReactNode
+}) {
+	return (
+		<section className="space-y-4">
+			<div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+				<h2 className="wide text-lg font-bold tracking-tight">{title}</h2>
+				{actions}
+			</div>
+			{children}
+		</section>
+	)
+}
+
+const focus =
+	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
+
+/** Classes for a low-emphasis text button. */
+export const quietButton = `inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted hover:bg-sunken hover:text-ink disabled:opacity-50 ${focus}`
+
+/** Classes for the one main action. */
+export const primaryButton = `inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 font-semibold text-white hover:bg-brand-600 disabled:opacity-60 ${focus}`
+
+/** Classes for a bordered secondary button. */
+export const secondaryButton = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-medium hover:border-muted disabled:opacity-50 ${focus}`
+
+/** Classes for a square button holding only an icon; give it an aria-label. */
+export const iconButton = `grid size-8 shrink-0 place-content-center rounded-md text-muted hover:bg-sunken hover:text-ink disabled:pointer-events-none disabled:opacity-30 ${focus}`
+
+/** Classes for a text input or select. */
+export const field = `rounded-lg border border-line bg-panel px-3 py-1.5 text-ink placeholder:text-muted/70 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25`
+
+/** Classes for a raised panel: forms and polls. */
+export const card = 'rounded-xl border border-line bg-panel p-4 sm:p-5'

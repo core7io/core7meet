@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <title>Blueprint</title>
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="40%" r="80%">
+      <stop offset="0" stop-color="#13285a"/>
+      <stop offset="0.55" stop-color="#0a1633"/>
+      <stop offset="1" stop-color="#050a18"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#3b82f6" stroke-opacity="0.13" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid-major" width="240" height="240" patternUnits="userSpaceOnUse">
+      <path d="M240 0H0V240" fill="none" stroke="#60a5fa" stroke-opacity="0.16" stroke-width="1.5"/>
+    </pattern>
+    <radialGradient id="glow-cyan"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d4ed8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1d4ed8" stop-opacity="0.35"/>
+    </linearGradient>
+    <g id="gear">
+      <path d="M-8-60h16l4 14 12 5 13-7 11 11-7 13 5 12 14 4v16l-14 4-5 12 7 13-11 11-13-7-12 5-4 14h-16l-4-14-12-5-13 7-11-11 7-13-5-12-14-4v-16l14-4 5-12-7-13 11-11 13 7 12-5z" fill="none" stroke="#60a5fa" stroke-width="4"/>
+      <circle r="20" fill="none" stroke="#60a5fa" stroke-width="4"/>
+    </g>
+    <style>
+      .trace { fill: none; stroke: #22d3ee; stroke-opacity: 0.35; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .pad { fill: #0a1633; stroke: #22d3ee; stroke-opacity: 0.6; stroke-width: 3; }
+    </style>
+  </defs>
+
+  <!-- Sky, blueprint grid and stars -->
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <rect width="1920" height="1080" fill="url(#grid-major)"/>
+  <g fill="#e0f2fe">
+    <circle cx="210" cy="120" r="2"/><circle cx="420" cy="70" r="1.5"/><circle cx="660" cy="150" r="2.5"/>
+    <circle cx="880" cy="60" r="1.5"/><circle cx="1110" cy="120" r="2"/><circle cx="1340" cy="80" r="1.5"/>
+    <circle cx="1560" cy="140" r="2.5"/><circle cx="1790" cy="90" r="2"/><circle cx="1000" cy="200" r="1.5"/>
+    <circle cx="300" cy="300" r="1.5"/><circle cx="1650" cy="310" r="1.5"/><circle cx="760" cy="260" r="1.2"/>
+  </g>
+
+  <!-- Gears turning in the corners -->
+  <use href="#gear" transform="translate(1800 190) scale(1.6)" opacity="0.35"/>
+  <use href="#gear" transform="translate(1672 300) scale(0.9) rotate(18)" opacity="0.3"/>
+  <use href="#gear" transform="translate(130 210) scale(1.2) rotate(9)" opacity="0.3"/>
+
+  <!-- Circuit traces -->
+  <path class="trace" d="M0 520h120l40-40h180"/><circle class="pad" cx="340" cy="480" r="9"/>
+  <path class="trace" d="M0 600h200l30 30h110"/><circle class="pad" cx="340" cy="630" r="9"/>
+  <path class="trace" d="M1920 470h-140l-40 40h-170"/><circle class="pad" cx="1570" cy="510" r="9"/>
+  <path class="trace" d="M1920 560h-90l-30-30h-150"/><circle class="pad" cx="1650" cy="530" r="9"/>
+  <path class="trace" d="M560 1080v-50l50-50h700l50 50v50"/><circle class="pad" cx="960" cy="980" r="9"/>
+
+  <!-- Floor glow -->
+  <rect y="880" width="1920" height="200" fill="url(#floor)"/>
+</svg>

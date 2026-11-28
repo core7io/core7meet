@@ -1,0 +1,61 @@
+{
+  "blocks": {
+    "AGENTS.md": "29ade03d529cb212bdb769e62b3c71fb253e18f97b336e83b68a0d2421daf1e1",
+    "CLAUDE.md": "748858214ae65941507d56b4be4abd2679a2e2717c1bd3442c4fc34252deb205"
+  },
+  "dirty": false,
+  "files": {
+    ".agent-guidance/LICENSE": "787ba071c81093009f4b4cfbe391de34fb9775941978d84bac52be8781d65a7f",
+    ".agent-guidance/README.md": "41ee907dc3a79494db59a6edca12f1151383cd47c6ed6db07fcff731c9ae51f6",
+    ".agent-guidance/REFERENCES.md": "60202540989ec8471038f7e34c63d2626e8bef428bac39e3e93f88029bd4fb7d",
+    ".agent-guidance/blueprints/web-app.md": "0dab61c9e64983c71159be9ad20f01fac17ae2053926ed177af5a8b5ce05585a",
+    ".agent-guidance/catalog.json": "24dc90c374c5d40c9bb4afad59f548b10d01a3ef29e9b22329b665c695487f1c",
+    ".agent-guidance/guidance/code-design.md": "3a45900146e2745f63242117474da5af0411e236092185cf1a3eb1a4cb34b656",
+    ".agent-guidance/guidance/proportional-verification.md": "62838cc125186ef1881d42c4354637bd735201e42a06ed3529cd7542a261a803",
+    ".agent-guidance/guidance/working.md": "1b43a599e9d4e326cb5b6e16393207d8421668642aabb63fa5e45552c366d8fb",
+    ".agent-guidance/preferences/cloudflare.md": "e323077741426ff8abe6c0daa76d00f7238bfd905635742c9ea7c7399723cab8",
+    ".agent-guidance/preferences/models.md": "7bd6b7decdaae2122bab0795db23bf8bf6657fadb34da61d32be1db1557bbf10",
+    ".agent-guidance/preferences/review-seat.md": "6b6f84ca49cc2cae3a8b702d0c748bcb47b4fff841a9b608060274d544c7fb46",
+    ".agent-guidance/preferences/t3code.md": "ff7f8ddf350c01be742b6be7f8e0ba9c3e2d3fcb0df571f5c9f50df192a3afd9",
+    ".agent-guidance/preferences/technology.md": "7bfd7b5200c05960fa62861017e55efc268d0d236735868b5fe1a0b88aec2b51",
+    ".agent-guidance/query.py": "5977ea646fc242096cf50ff3a8af59301462cc21c3ac78b458dcf539d569959f",
+    ".agent-guidance/roles/builder.md": "fc18e52d6a9502948113e7f8ec67758d757f94260334331d82482c250d508044",
+    ".agent-guidance/roles/planner.md": "f29e279a3408d902e7231d9c2c3a43ac9a0f660373fa9a14e9e4f3caedc67433",
+    ".agent-guidance/roles/reviewer.md": "28b3cb0d243fd545c354b10ca9bfdf395f0daeded53d80245817bf1aa113f334",
+    ".agent-guidance/skills/guidance-design-change/SKILL.md": "32a2cb105202a41a299d28696c33a3b8542b6ce4e37043438e5679c2afff67a2",
+    ".agent-guidance/skills/guidance-review-change/SKILL.md": "4fccd205e2d6a85721f293f600c1c6c2c3b049774f2d4748678a2c32f3bb639e",
+    ".agent-guidance/skills/ship/SKILL.md": "67d3d81b71be72db9900bd6f47cae75285fb7efa302be3688a0230accc099584",
+    ".agents/skills/guidance-design-change/SKILL.md": "32a2cb105202a41a299d28696c33a3b8542b6ce4e37043438e5679c2afff67a2",
+    ".agents/skills/guidance-review-change/SKILL.md": "4fccd205e2d6a85721f293f600c1c6c2c3b049774f2d4748678a2c32f3bb639e",
+    ".agents/skills/ship/SKILL.md": "67d3d81b71be72db9900bd6f47cae75285fb7efa302be3688a0230accc099584",
+    ".claude/skills/guidance-design-change/SKILL.md": "32a2cb105202a41a299d28696c33a3b8542b6ce4e37043438e5679c2afff67a2",
+    ".claude/skills/guidance-review-change/SKILL.md": "4fccd205e2d6a85721f293f600c1c6c2c3b049774f2d4748678a2c32f3bb639e",
+    ".claude/skills/ship/SKILL.md": "67d3d81b71be72db9900bd6f47cae75285fb7efa302be3688a0230accc099584"
+  },
+  "format": 1,
+  "items": {
+    "builder": "09c922ac877b3a0a4342dabd8d5a55c3ab90535ee056b09caef877148ee299f2",
+    "cloudflare": "4133fd90bdca7cd5caee15ee027019db716140e8c36b190d0ad6367038809cce",
+    "code-design": "251084f26548364164fa2d2f67ae5b407de37608a65242daf9cf77229c9dc156",
+    "guidance-design-change": "1a8a101496e76b7044d36a3a41c226a310f2a546b00d28e5fee69907b20a60c9",
+    "guidance-review-change": "50791ef87b7d5b6a61e691367c7ba4d5a643ac18aa6390a8316acdb3fabf2e2b",
+    "models": "9dea39c3a9cc26262e27b846759b14858848d5ed943de15b7b259545094d3f7b",
+    "planner": "5440df729f192f96b9fa65af13bd025fbe706e56b0fc4db70f8f9334c25dd535",
+    "proportional-verification": "b5f8588464412d658cc332d45a830b17b754d0002955daec7ebae8aa951388de",
+    "references": "dbbb7b29d1fb5b358e81c825049a3147f70bd630ec394c2e8e53b0c2c0c5b663",
+    "review-seat": "cf9a9da153f80734526cd2a4f1f31918231d24483489b4bbe9ea530b4f57751a",
+    "reviewer": "c88d092fd74d6efc75e014710333e0d7a29185f38f02c23df5f9457469dc0043",
+    "ship": "20fa6f44c6d663f8cb1f8d8fba13b7b2c22c0f8cc07c5f31101670a136a40ecb",
+    "t3code": "23fc92bdbe66d8dd14f6098700a637bfd940c41215528d80ffe69d26c2f3e7e7",
+    "technology": "f108f21b5ee50644b1d4b036fe4ae367ed7ca2106453592575152dad6eccb7af",
+    "web-app": "c82b277424137db61b1a9b377ce45ca9ef0b8968e86d5b983affa8ccc6536951",
+    "working": "6c58f4e58114d67ff761063c47d2e28ae070881b8806d77069ecb72ab176f071"
+  },
+  "library": "wayof7",
+  "options": {
+    "manifest": ".agent-guidance/project.json"
+  },
+  "overridden": {},
+  "project": "core7meet",
+  "revision": "4c0b1c950855ef68e45b31de56e90f3b81979797"
+}

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "core7meet",
+  "skills": true,
+  "claude": true,
+  "tags": ["stack:cloudflare"],
+  "include": ["web-app"]
+}

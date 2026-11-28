@@ -1,0 +1,57 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "core7meet",
+	"main": "./worker/index.ts",
+	"compatibility_date": "2026-11-05",
+	"compatibility_flags": ["nodejs_compat"],
+	// Add "routes" for a custom domain or set "workers_dev": true in your deployment config.
+	"workers_dev": false,
+	"assets": {
+		"binding": "ASSETS",
+		// The app is a single-page app. Its pages run the Worker first, which
+		// authorizes the API and gives room links (/<name>) their link-preview
+		// title and card. Built files (/assets/*) run it too, so they can be
+		// cached for good and a missing one isn't answered with the app's HTML;
+		// the other static files are served without it.
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/*", "!/cards/*", "!/*.png", "!/*.ico", "!/*.webmanifest"]
+	},
+	"vars": {
+		"RTK_HOST_PRESET": "meet_host",
+		"RTK_GUEST_PRESET": "meet_guest",
+		"RECORDING_PREFIX": "meet",
+		"RECORDINGS_BUCKET": "meet-recordings",
+		"BRAND_NAME": "Core7 Meet"
+	},
+	"secrets": {
+		// REALTIMEKIT_API_TOKEN: a Cloudflare API token with Realtime Admin.
+		// SESSION_SECRET: at least 32 random characters.
+		"required": ["REALTIMEKIT_API_TOKEN", "SESSION_SECRET"]
+	},
+	"durable_objects": {
+		"bindings": [
+			// Each meeting room: its team link, theme, description, schedule, polls
+			// and resources (worker/rooms.ts).
+			{ "name": "MEETING_ROOMS", "class_name": "MeetingRoom" },
+			// Every room's short name, for its link (worker/directory.ts).
+			{ "name": "ROOM_DIRECTORY", "class_name": "RoomDirectory" },
+			// The owner's password, authenticator secret and sessions (worker/owner.ts).
+			{ "name": "OWNER_ACCOUNTS", "class_name": "OwnerAccount" }
+		]
+	},
+	"r2_buckets": [
+		// Meeting recordings, uploaded by RealtimeKit and served by the Worker.
+		{ "binding": "RECORDINGS", "bucket_name": "meet-recordings" },
+		// Files the owner adds to rooms (worker/files.ts).
+		{ "binding": "FILES", "bucket_name": "meet-files" }
+	],
+	// Existing deployments upgrading from older schemas must retain their prior migration tags.
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["MeetingRoom", "RoomDirectory", "OwnerAccount"] }
+	],
+	"observability": {
+		"enabled": true,
+		"logs": { "head_sampling_rate": 1 },
+		"traces": { "enabled": true, "head_sampling_rate": 0.1 }
+	}
+}
