@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
 	ApiError,
+	DEFAULT_ROOM_SETTINGS,
 	getMe,
 	getRoom,
 	type Me,
@@ -9,10 +10,11 @@ import {
 	signInAsOwner,
 	signOut,
 } from './api'
-import { parentLabel, useAppConfig } from './brand'
-import { BackIcon, EyeIcon } from './icons'
+import { applyAccent, parentLabel, useAppConfig } from './brand'
+import { BackIcon, CloseIcon, EyeIcon, SlidersIcon } from './icons'
 import { Logo } from './Logo'
 import { loadMeetingPage } from './loadMeetingPage'
+import { RoomSettings } from './RoomSettings'
 import { Board } from './room/Board'
 import { Description } from './room/Description'
 import { Polls } from './room/Polls'
@@ -42,8 +44,10 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 	const parent = parentLabel(brand)
 	const [state, setState] = useState<State>({ kind: 'loading' })
 	const [asGuest, setAsGuest] = useState(false)
+	const [settingsOpen, setSettingsOpen] = useState(false)
 	const started = useRef(false)
 	const meetingId = state.kind === 'ready' ? state.room.meeting.id : null
+	const roomAccent = state.kind === 'ready' ? state.room.settings?.accent : null
 
 	const reload = useCallback(async () => {
 		if (!meetingId) return
@@ -92,6 +96,21 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 		if (state.kind === 'ready') document.title = `${state.room.meeting.title} · ${brand.name}`
 	}, [brand.name, state])
 
+	useEffect(() => {
+		if (state.kind !== 'ready') return
+		applyAccent(roomAccent ?? brand.accent)
+		return () => applyAccent(brand.accent)
+	}, [brand.accent, roomAccent, state.kind])
+
+	useEffect(() => {
+		if (!settingsOpen) return
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') setSettingsOpen(false)
+		}
+		window.addEventListener('keydown', onKey)
+		return () => window.removeEventListener('keydown', onKey)
+	}, [settingsOpen])
+
 	if (state.kind !== 'ready') {
 		return (
 			<div className="flex min-h-full flex-col">
@@ -139,9 +158,17 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 	}
 
 	const { me, room } = state
+	const settings = room.settings ?? DEFAULT_ROOM_SETTINGS
 	const host = me.role === 'owner'
 	const owner = host && !asGuest
 	const changed = () => reload().catch(() => alert('Could not refresh the room. Reload the page.'))
+
+	const hasLeftColumn =
+		settings.sections.description ||
+		settings.sections.polls ||
+		settings.sections.resources ||
+		settings.sections.recordings
+	const hasSchedule = settings.sections.schedule
 
 	async function leave() {
 		await signOut().catch(() => {})
@@ -167,6 +194,16 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 					<span />
 				)}
 				<div className="flex items-center gap-1">
+					{owner && (
+						<button
+							type="button"
+							onClick={() => setSettingsOpen(true)}
+							className={`${quietButton} whitespace-nowrap`}
+						>
+							<SlidersIcon />
+							<span>Settings</span>
+						</button>
+					)}
 					{host && !asGuest && (
 						<button
 							type="button"
@@ -205,22 +242,77 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 
 			<main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
 				<Board room={room} owner={owner} />
-				<div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-					<div className="min-w-0 space-y-12">
-						<Description room={room} owner={owner} onChanged={changed} />
-						<Polls room={room} owner={owner} preview={host && asGuest} onChanged={changed} />
-						<Resources room={room} owner={owner} onChanged={changed} />
-						<Recordings
-							meetingId={room.meeting.id}
-							owner={owner}
-							recordingsEnabled={features.recordings}
-						/>
+				{(hasLeftColumn || hasSchedule) && (
+					<div
+						className={
+							hasLeftColumn && hasSchedule
+								? 'mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]'
+								: 'mx-auto mt-10 max-w-4xl space-y-12'
+						}
+					>
+						{hasLeftColumn && (
+							<div className="min-w-0 space-y-12">
+								{settings.sections.description && (
+									<Description room={room} owner={owner} onChanged={changed} />
+								)}
+								{settings.sections.polls && (
+									<Polls room={room} owner={owner} preview={host && asGuest} onChanged={changed} />
+								)}
+								{settings.sections.resources && (
+									<Resources room={room} owner={owner} onChanged={changed} />
+								)}
+								{settings.sections.recordings && (
+									<Recordings
+										meetingId={room.meeting.id}
+										owner={owner}
+										recordingsEnabled={features.recordings}
+									/>
+								)}
+							</div>
+						)}
+						{hasSchedule && (
+							<aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+								<Schedule room={room} owner={owner} onChanged={changed} />
+							</aside>
+						)}
 					</div>
-					<aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-						<Schedule room={room} owner={owner} onChanged={changed} />
+				)}
+			</main>
+
+			{owner && settingsOpen && (
+				<div className="fixed inset-0 z-50 flex justify-end">
+					<button
+						type="button"
+						aria-label="Close settings"
+						onClick={() => setSettingsOpen(false)}
+						className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+					/>
+					<aside
+						role="dialog"
+						aria-modal="true"
+						aria-label="Room settings"
+						className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-line bg-paper shadow-2xl"
+					>
+						<header className="flex items-center justify-between gap-2 border-b border-line px-5 py-4">
+							<div>
+								<h2 className="wide text-base font-bold tracking-tight">Room settings</h2>
+								<p className="text-xs text-muted">{room.meeting.title}</p>
+							</div>
+							<button
+								type="button"
+								aria-label="Close room settings"
+								onClick={() => setSettingsOpen(false)}
+								className={quietButton}
+							>
+								<CloseIcon />
+							</button>
+						</header>
+						<div className="flex-1 overflow-y-auto p-5">
+							<RoomSettings meeting={room.meeting} initialRoom={room} onChanged={changed} />
+						</div>
 					</aside>
 				</div>
-			</main>
+			)}
 
 			<footer className="flex flex-col items-center gap-2 pb-8">
 				<div className="opacity-60">

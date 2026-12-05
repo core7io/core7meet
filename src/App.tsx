@@ -3,6 +3,7 @@ import { useAppConfig } from './brand'
 import { CallMessage } from './CallMessage'
 import { HandoffPage } from './HandoffPage'
 import { HomePage } from './HomePage'
+import { LandingPage } from './LandingPage'
 import { loadMeetingPage } from './loadMeetingPage'
 import { RecordingPage } from './RecordingPage'
 import { RoomPage } from './RoomPage'
@@ -56,6 +57,7 @@ export function App() {
 		)
 	}
 	if (location.pathname === '/') return <HomePage themeButton={themeButton} />
+	if (location.pathname === '/welcome') return <LandingPage themeButton={themeButton} />
 	if (location.pathname === '/owner') return <SignInPage themeButton={themeButton} />
 	if (location.pathname === '/owner/handoff') return <HandoffPage themeButton={themeButton} />
 	if (location.pathname === '/recording' || location.pathname.startsWith('/recording/')) {

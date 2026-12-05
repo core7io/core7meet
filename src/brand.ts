@@ -90,15 +90,21 @@ export function brandPalette(accent: string) {
 	}
 }
 
-export function applyBrand(brand: BrandConfig) {
+export function applyAccent(accent: string) {
 	if (typeof document === 'undefined') return
 	const root = document.documentElement.style
-	const scale = brandScale(brand.accent)
+	const scale = brandScale(accent)
 	root.setProperty('--brand-300', scale[300])
 	root.setProperty('--brand-400', scale[400])
 	root.setProperty('--brand-500', scale[500])
 	root.setProperty('--brand-600', scale[600])
 	root.setProperty('--brand-700', scale[700])
+}
+
+export function applyBrand(brand: BrandConfig) {
+	if (typeof document === 'undefined') return
+	const root = document.documentElement.style
+	applyAccent(brand.accent)
 	if (brand.ink && /^#[0-9a-f]{6}$/i.test(brand.ink)) {
 		root.setProperty('--ink-override', brand.ink)
 	} else {

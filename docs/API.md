@@ -61,20 +61,45 @@ Nonces are recorded atomically in the `OwnerAccount` Durable Object's SQLite `ha
 
 ## Rooms, meetings, and exports
 
-| Method   | Path                           | Auth          | Description                                                                                                                                 |
-| -------- | ------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/api/meetings`                | Owner         | List active rooms (`{ meetings }`).                                                                                                         |
-| `POST`   | `/api/meetings`                | Owner         | Create a room (`{ title }`).                                                                                                                |
-| `GET`    | `/api/meetings/archived`       | Owner         | List archived rooms eligible for restore (`{ meetings }`).                                                                                  |
-| `GET`    | `/api/meetings/:id`            | Owner / Guest | Get room details, standing `link`, `theme`, `hasCustomBackground`, `backgroundRev`, `description`, `meetings`, `polls`, and `resources`.    |
-| `PATCH`  | `/api/meetings/:id`            | Owner         | Update `title`, `name`, or `theme` (`null`, `"blueprint"`, or `"custom"` if uploaded).                                                      |
-| `DELETE` | `/api/meetings/:id`            | Owner         | Archive room for 30 days (`409 recording_unfinished` if a recording is still running/uploading).                                            |
-| `POST`   | `/api/meetings/:id/restore`    | Owner         | Restore an archived room.                                                                                                                   |
-| `DELETE` | `/api/meetings/:id/archived`   | Owner         | Permanently purge an archived room, its files, and its recordings immediately.                                                              |
-| `POST`   | `/api/meetings/:id/join`       | Owner / Guest | Issue a RealtimeKit join token (`{ authToken }`) using `RTK_HOST_PRESET` or `RTK_GUEST_PRESET`.                                             |
-| `POST`   | `/api/meetings/:id/link`       | Owner         | Get or create the standing team link (`{ url, expiresAt }`).                                                                                |
-| `POST`   | `/api/meetings/:id/link/reset` | Owner         | Rotate the team link and remove all existing guests from RealtimeKit.                                                                       |
-| `GET`    | `/api/export`                  | Owner         | Export `{ schemaVersion: 1, exportedAt, rooms }` covering all active and restorable archived rooms (poll answers strip internal voter IDs). |
+| Method   | Path                           | Auth          | Description                                                                                                                                                           |
+| -------- | ------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/api/meetings`                | Owner         | List active rooms (`{ meetings }`).                                                                                                                                   |
+| `POST`   | `/api/meetings`                | Owner         | Create a room (`{ title, theme?, settings? }`).                                                                                                                       |
+| `GET`    | `/api/meetings/archived`       | Owner         | List archived rooms eligible for restore (`{ meetings }`).                                                                                                            |
+| `GET`    | `/api/meetings/:id`            | Owner / Guest | Get room details, standing `link`, `theme`, `hasCustomBackground`, `backgroundRev`, `settings`, `description`, `meetings`, `polls`, and `resources`.                  |
+| `PATCH`  | `/api/meetings/:id`            | Owner         | Update `title`, `name`, `theme` (`null`, `"constellation"`, `"blueprint"`, `"topography"`, `"aurora"`, `"studio"`, or `"custom"` if uploaded), or partial `settings`. |
+| `DELETE` | `/api/meetings/:id`            | Owner         | Archive room for 30 days (`409 recording_unfinished` if a recording is still running/uploading).                                                                      |
+| `POST`   | `/api/meetings/:id/restore`    | Owner         | Restore an archived room.                                                                                                                                             |
+| `DELETE` | `/api/meetings/:id/archived`   | Owner         | Permanently purge an archived room, its files, and its recordings immediately.                                                                                        |
+| `POST`   | `/api/meetings/:id/join`       | Owner / Guest | Issue a RealtimeKit join token (`{ authToken }`) using `RTK_HOST_PRESET` or `RTK_GUEST_PRESET`.                                                                       |
+| `POST`   | `/api/meetings/:id/link`       | Owner         | Get or create the standing team link (`{ url, expiresAt }`).                                                                                                          |
+| `POST`   | `/api/meetings/:id/link/reset` | Owner         | Rotate the team link and remove all existing guests from RealtimeKit.                                                                                                 |
+| `GET`    | `/api/export`                  | Owner         | Export `{ schemaVersion: 1, exportedAt, rooms }` covering active and restorable archived rooms including `settings` (poll answers strip internal voter IDs).          |
+
+### Room `settings` object
+
+Per-room customization stored in `MeetingRoom` and accepted as full or partial patches on `POST /api/meetings` and `PATCH /api/meetings/:id`:
+
+```json
+{
+	"subtitle": "Weekly architecture review",
+	"accent": "#10b981",
+	"sections": {
+		"description": true,
+		"schedule": true,
+		"polls": false,
+		"resources": true,
+		"recordings": true
+	},
+	"muteOnJoin": false,
+	"cameraOffOnJoin": false
+}
+```
+
+- `subtitle`: optional single-line string up to 120 characters (`null` or empty clears).
+- `accent`: optional 6-digit hex color `#rrggbb` (`null` or empty restores the instance `BRAND_ACCENT`).
+- `sections`: partial boolean overrides controlling which room blocks render on `/<name>`.
+- `muteOnJoin` / `cameraOffOnJoin`: booleans applied to RealtimeKit `initMeeting({ defaults })` when joining `/m/:id`.
 
 ## Room content, files, backgrounds, and recordings
 
@@ -110,5 +135,6 @@ API errors return JSON `{ "error": "<code>" }`. Common codes:
 - `invalid_handoff` (`403`): invalid, expired, replayed, or revoked handoff token
 - `not_found` (`404`): unknown room, file, recording, or disabled optional endpoint
 - `name_taken` / `recording_unfinished` / `already_set_up` / `full` / `closed` (`409`)
+- `invalid_theme` / `invalid_settings` / `invalid_title` / `invalid_name` (`400`)
 - `length_required` (`411`), `too_large` (`413`), `locked` (`429`)
 - `meeting_service_unavailable` (`502`), `recordings_not_configured` (`503`)

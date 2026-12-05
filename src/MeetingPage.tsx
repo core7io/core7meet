@@ -6,18 +6,21 @@ import { createPortal } from 'react-dom'
 import {
 	ApiError,
 	backgroundSrc,
+	DEFAULT_ROOM_SETTINGS,
 	getMe,
 	getRoom,
 	getTeamLink,
 	joinMeeting,
 	type Me,
 	type Meeting,
+	type RoomSettings,
 	signInAsOwner,
 } from './api'
-import { brandPalette, useAppConfig } from './brand'
+import { applyAccent, brandPalette, useAppConfig } from './brand'
 import { CallMessage } from './CallMessage'
 import { CopyLinkButton } from './CopyLinkButton'
 import { loadName, saveName } from './displayName'
+import { PointCloud } from './PointCloud'
 import { preload, presentable, type RoomFile } from './present/files'
 import { Presentation } from './present/Presentation'
 import {
@@ -28,7 +31,7 @@ import {
 } from './present/plugin'
 import { RecordButton } from './RecordButton'
 import type { Theme } from './theme'
-import { themeColors } from './themes'
+import { findTheme, themeColors } from './themes'
 import { Notice, primaryButton, secondaryButton } from './ui'
 
 /** The app's own typeface, already loaded; without it the call falls back to the browser's. */
@@ -116,6 +119,7 @@ type State =
 			details: Meeting
 			roomTheme: string | null
 			backgroundRev: string | null
+			settings: RoomSettings
 			files: RoomFile[]
 	  }
 	| { kind: 'needs-invite' }
@@ -156,6 +160,9 @@ export default function MeetingPage({
 	const [presentation] = useState(createPresentationView)
 	const roomTheme = state.kind === 'ready' ? state.roomTheme : null
 	const backgroundRev = state.kind === 'ready' ? state.backgroundRev : null
+	const roomSettings = state.kind === 'ready' ? state.settings : DEFAULT_ROOM_SETTINGS
+	const effectiveAccent = roomSettings.accent ?? brand.accent
+	const animatedTheme = Boolean(findTheme(roomTheme)?.animated)
 	const roomColors = themeColors(roomTheme)
 	useWakeLock(inCall)
 
@@ -165,7 +172,8 @@ export default function MeetingPage({
 
 	// A themed room keeps its own colors in either app theme.
 	useEffect(() => {
-		const palette = brandPalette(brand.accent)
+		applyAccent(effectiveAccent)
+		const palette = brandPalette(effectiveAccent)
 		provideRtkDesignSystem(
 			document.body,
 			roomColors
@@ -176,7 +184,8 @@ export default function MeetingPage({
 					}
 				: meetingColors(theme, palette),
 		)
-	}, [brand.accent, theme, roomColors])
+		return () => applyAccent(brand.accent)
+	}, [brand.accent, effectiveAccent, theme, roomColors])
 	const [meeting, initMeeting] = useRealtimeKitClient()
 	const started = useRef(false)
 	const shared = usePresentation({
@@ -212,15 +221,22 @@ export default function MeetingPage({
 				return setState({ kind: 'needs-invite' })
 			}
 			const [
-				{ meeting: details, theme: loadedTheme, backgroundRev: loadedRev, resources },
+				{
+					meeting: details,
+					theme: loadedTheme,
+					backgroundRev: loadedRev,
+					settings: loadedSettings,
+					resources,
+				},
 				authToken,
 			] = await Promise.all([getRoom(meetingId), joinMeeting(meetingId, savedName(me))])
+			const roomSettings = loadedSettings ?? DEFAULT_ROOM_SETTINGS
 			const files = presentable(resources)
 			const client = await initMeeting({
 				authToken,
 				defaults: {
-					audio: true,
-					video: true,
+					audio: !roomSettings.muteOnJoin,
+					video: !roomSettings.cameraOffOnJoin,
 					mediaConfiguration: {
 						...(me.role === 'guest' && { video: GUEST_CAMERA }),
 						screenshare: SCREEN_SHARE,
@@ -255,6 +271,7 @@ export default function MeetingPage({
 				details,
 				roomTheme: loadedTheme,
 				backgroundRev: loadedRev,
+				settings: roomSettings,
 				files,
 			})
 		})().catch((error) => {
@@ -332,14 +349,21 @@ export default function MeetingPage({
 				)}
 				<div
 					className={
-						roomColors ? 'room-background min-h-0 flex-1 bg-cover bg-center' : 'min-h-0 flex-1'
+						roomColors
+							? `room-background relative isolate min-h-0 flex-1 bg-board ${animatedTheme ? '' : 'bg-cover bg-center'}`
+							: 'min-h-0 flex-1'
 					}
 					style={
-						roomColors && roomTheme
+						roomColors && !animatedTheme && roomTheme
 							? { backgroundImage: `url(${backgroundSrc(meetingId, roomTheme, backgroundRev)})` }
 							: undefined
 					}
 				>
+					{animatedTheme && (
+						<div className="pointer-events-none absolute inset-0 -z-10">
+							<PointCloud variant="constellation" accent={effectiveAccent} paused={inCall} />
+						</div>
+					)}
 					<RealtimeKitProvider value={meeting}>
 						<RtkMeeting meeting={meeting} mode="fill" showSetupScreen applyDesignSystem={false} />
 					</RealtimeKitProvider>

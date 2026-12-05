@@ -77,10 +77,118 @@ export type Resource =
 
 export type CustomBackground = { type: string; rev: string }
 
+export type RoomSections = {
+	description: boolean
+	schedule: boolean
+	polls: boolean
+	resources: boolean
+	recordings: boolean
+}
+
+export type RoomSettings = {
+	subtitle: string | null
+	accent: string | null
+	sections: RoomSections
+	muteOnJoin: boolean
+	cameraOffOnJoin: boolean
+}
+
+export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
+	subtitle: null,
+	accent: null,
+	sections: {
+		description: true,
+		schedule: true,
+		polls: true,
+		resources: true,
+		recordings: true,
+	},
+	muteOnJoin: false,
+	cameraOffOnJoin: false,
+}
+
+const SECTION_KEYS = ['description', 'schedule', 'polls', 'resources', 'recordings'] as const
+const SETTINGS_KEYS = new Set(['subtitle', 'accent', 'sections', 'muteOnJoin', 'cameraOffOnJoin'])
+const HEX_COLOR = /^#?[0-9a-f]{6}$/i
+
+/**
+ * Validate and merge a partial `RoomSettings` update over `base`.
+ * Returns `null` if any supplied field has an invalid type or value.
+ */
+export function parseRoomSettingsPatch(
+	input: unknown,
+	base: RoomSettings = DEFAULT_ROOM_SETTINGS,
+): RoomSettings | null {
+	if (!input || typeof input !== 'object' || Array.isArray(input)) return null
+	const obj = input as Record<string, unknown>
+	for (const key of Object.keys(obj)) {
+		if (!SETTINGS_KEYS.has(key)) return null
+	}
+
+	let subtitle = base.subtitle
+	if ('subtitle' in obj) {
+		if (obj.subtitle === null) {
+			subtitle = null
+		} else if (typeof obj.subtitle === 'string') {
+			const clean = obj.subtitle.replace(/\s+/g, ' ').trim().slice(0, 120)
+			subtitle = clean || null
+		} else {
+			return null
+		}
+	}
+
+	let accent = base.accent
+	if ('accent' in obj) {
+		if (obj.accent === null) {
+			accent = null
+		} else if (typeof obj.accent === 'string') {
+			const trimmed = obj.accent.trim()
+			if (!trimmed) {
+				accent = null
+			} else if (HEX_COLOR.test(trimmed)) {
+				accent = `#${trimmed.replace(/^#/, '').toLowerCase()}`
+			} else {
+				return null
+			}
+		} else {
+			return null
+		}
+	}
+
+	const sections: RoomSections = { ...base.sections }
+	if ('sections' in obj) {
+		if (!obj.sections || typeof obj.sections !== 'object' || Array.isArray(obj.sections)) {
+			return null
+		}
+		const patch = obj.sections as Record<string, unknown>
+		for (const [key, value] of Object.entries(patch)) {
+			if (!SECTION_KEYS.includes(key as keyof RoomSections) || typeof value !== 'boolean') {
+				return null
+			}
+			sections[key as keyof RoomSections] = value
+		}
+	}
+
+	let muteOnJoin = base.muteOnJoin
+	if ('muteOnJoin' in obj) {
+		if (typeof obj.muteOnJoin !== 'boolean') return null
+		muteOnJoin = obj.muteOnJoin
+	}
+
+	let cameraOffOnJoin = base.cameraOffOnJoin
+	if ('cameraOffOnJoin' in obj) {
+		if (typeof obj.cameraOffOnJoin !== 'boolean') return null
+		cameraOffOnJoin = obj.cameraOffOnJoin
+	}
+
+	return { subtitle, accent, sections, muteOnJoin, cameraOffOnJoin }
+}
+
 export type RoomContents = {
 	theme: string | null
 	hasCustomBackground: boolean
 	backgroundRev: string | null
+	settings: RoomSettings
 	description: string
 	meetings: ScheduledMeeting[]
 	polls: Poll[]
@@ -217,6 +325,21 @@ export class MeetingRoom extends DurableObject<Env> {
 		if ((await this.theme()) === 'custom') await this.ctx.storage.delete('theme')
 	}
 
+	async settings(): Promise<RoomSettings> {
+		const stored = await this.ctx.storage.get<Partial<RoomSettings>>('settings')
+		return {
+			subtitle: stored?.subtitle ?? DEFAULT_ROOM_SETTINGS.subtitle,
+			accent: stored?.accent ?? DEFAULT_ROOM_SETTINGS.accent,
+			sections: { ...DEFAULT_ROOM_SETTINGS.sections, ...stored?.sections },
+			muteOnJoin: stored?.muteOnJoin ?? DEFAULT_ROOM_SETTINGS.muteOnJoin,
+			cameraOffOnJoin: stored?.cameraOffOnJoin ?? DEFAULT_ROOM_SETTINGS.cameraOffOnJoin,
+		}
+	}
+
+	async setSettings(settings: RoomSettings): Promise<void> {
+		await this.ctx.storage.put('settings', settings)
+	}
+
 	async setDescription(text: string): Promise<void> {
 		if (text) await this.ctx.storage.put('description', text)
 		else await this.ctx.storage.delete('description')
@@ -268,11 +391,16 @@ export class MeetingRoom extends DurableObject<Env> {
 
 	/** Everything the room page shows, as `voter` sees it. */
 	async contents(voter: string): Promise<RoomContents> {
-		const bg = await this.customBackground()
+		const [theme, bg, settings] = await Promise.all([
+			this.theme(),
+			this.customBackground(),
+			this.settings(),
+		])
 		return {
-			theme: await this.theme(),
+			theme,
 			hasCustomBackground: bg !== null,
 			backgroundRev: bg?.rev ?? null,
+			settings,
 			description: (await this.ctx.storage.get<string>('description')) ?? '',
 			meetings: this.sql
 				.exec<ScheduledMeeting>('SELECT id, title, start, minutes FROM meetings ORDER BY start')

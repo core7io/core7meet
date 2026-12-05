@@ -12,13 +12,14 @@ import {
 	type Meeting,
 	resetTeamLink,
 	restoreMeeting,
-	signInAsOwner,
 } from './api'
 import { parentLabel, useAppConfig } from './brand'
 import { CopyLinkButton } from './CopyLinkButton'
+import { LandingPage } from './LandingPage'
 import { Logo } from './Logo'
 import { RoomSettings } from './RoomSettings'
 import { SignInSettings } from './SignInSettings'
+import { ROOM_PRESETS } from './themes'
 import { Notice, quietButton, Section } from './ui'
 
 /** The owner's meetings: start, join, share, manage and remove them. */
@@ -27,6 +28,7 @@ export function HomePage({ themeButton }: { themeButton: ReactNode }) {
 	const parent = parentLabel(brand)
 	const [meetings, setMeetings] = useState<Meeting[] | null>(null)
 	const [archived, setArchived] = useState<ArchivedMeeting[]>([])
+	const [signedOut, setSignedOut] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 	const [email, setEmail] = useState<string | null>(null)
 
@@ -43,13 +45,22 @@ export function HomePage({ themeButton }: { themeButton: ReactNode }) {
 		document.title = brand.name
 		getMe()
 			.then((me) => {
-				if (!me) return signInAsOwner()
-				if (me.role === 'guest') return location.replace(me.name ? `/${me.name}` : '/')
+				if (!me) {
+					setSignedOut(true)
+					return
+				}
+				if (me.role === 'guest') {
+					if (me.name) return location.replace(`/${me.name}`)
+					setSignedOut(true)
+					return
+				}
 				setEmail(me.email)
 				return load()
 			})
 			.catch(() => setError(`Could not reach ${brand.name}. Reload to try again.`))
 	}, [brand.name, load])
+
+	if (signedOut) return <LandingPage themeButton={themeButton} signedIn={false} />
 
 	return (
 		<div className="flex min-h-full flex-col">
@@ -61,7 +72,12 @@ export function HomePage({ themeButton }: { themeButton: ReactNode }) {
 				) : (
 					<span />
 				)}
-				{themeButton}
+				<div className="flex items-center gap-1">
+					<a href="/welcome" className={`${quietButton} whitespace-nowrap`}>
+						Landing
+					</a>
+					{themeButton}
+				</div>
 			</header>
 			<main className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 pb-12">
 				<Logo />
@@ -93,15 +109,18 @@ export function HomePage({ themeButton }: { themeButton: ReactNode }) {
 
 function NewMeetingForm() {
 	const [title, setTitle] = useState('')
+	const [presetId, setPresetId] = useState('team')
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState(false)
+	const chosen = ROOM_PRESETS.find((preset) => preset.id === presetId) ?? ROOM_PRESETS[0]
 
 	async function submit(event: FormEvent) {
 		event.preventDefault()
 		setBusy(true)
 		setError(false)
 		try {
-			const meeting = await createMeeting(title)
+			const init = presetId === 'team' || !chosen ? undefined : { settings: chosen.settings }
+			const meeting = await createMeeting(title, init)
 			location.assign(`/${meeting.name}`)
 		} catch {
 			setError(true)
@@ -110,7 +129,7 @@ function NewMeetingForm() {
 	}
 
 	return (
-		<form onSubmit={submit} className="space-y-2">
+		<form onSubmit={submit} className="space-y-2.5">
 			<label htmlFor="title" className="block text-sm font-semibold">
 				New meeting
 			</label>
@@ -130,6 +149,25 @@ function NewMeetingForm() {
 				>
 					Start
 				</button>
+			</div>
+			<div className="flex flex-wrap items-center gap-1.5 text-xs">
+				<span className="text-muted">Setup:</span>
+				{ROOM_PRESETS.map((preset) => (
+					<button
+						key={preset.id}
+						type="button"
+						aria-pressed={presetId === preset.id}
+						title={preset.summary}
+						onClick={() => setPresetId(preset.id)}
+						className={`rounded-full border px-2.5 py-0.5 font-medium transition-colors ${
+							presetId === preset.id
+								? 'border-brand-500 bg-brand-500/15 text-ink'
+								: 'border-line bg-panel text-muted hover:text-ink'
+						}`}
+					>
+						{preset.label}
+					</button>
+				))}
 			</div>
 			{error && <Notice>Could not start the meeting. Try again.</Notice>}
 		</form>

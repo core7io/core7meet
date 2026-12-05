@@ -106,3 +106,18 @@ export const BackIcon = (p: Props) => (
 		<path d="M12.5 4.5 7 10l5.5 5.5" />
 	</Icon>
 )
+
+export const SlidersIcon = (p: Props) => (
+	<Icon {...p}>
+		<path d="M3 5h14M3 10h14M3 15h14" />
+		<circle cx="7" cy="5" r="1.5" fill="currentColor" />
+		<circle cx="13" cy="10" r="1.5" fill="currentColor" />
+		<circle cx="8" cy="15" r="1.5" fill="currentColor" />
+	</Icon>
+)
+
+export const CloseIcon = (p: Props) => (
+	<Icon {...p}>
+		<path d="M5 5l10 10M15 5L5 15" />
+	</Icon>
+)

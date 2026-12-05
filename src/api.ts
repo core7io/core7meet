@@ -23,6 +23,15 @@ export type Resource =
 	| { id: string; kind: 'embed'; title: string; url: string; embedUrl: string }
 	| { id: string; kind: 'file'; title: string; fileName: string; size: number; type: string }
 
+import {
+	DEFAULT_ROOM_SETTINGS,
+	type RoomSections,
+	type RoomSettings,
+	type RoomSettingsPatch,
+} from './themes'
+
+export { DEFAULT_ROOM_SETTINGS, type RoomSections, type RoomSettings, type RoomSettingsPatch }
+
 /** Everything a room page shows. */
 export type Room = {
 	meeting: Meeting
@@ -31,6 +40,7 @@ export type Room = {
 	theme: string | null
 	hasCustomBackground: boolean
 	backgroundRev: string | null
+	settings: RoomSettings
 	description: string
 	meetings: ScheduledMeeting[]
 	polls: Poll[]
@@ -78,8 +88,10 @@ export async function getMe(): Promise<Me | null> {
 export const listMeetings = () =>
 	request<{ meetings: Meeting[] }>('GET', '/meetings').then((r) => r.meetings)
 
-export const createMeeting = (title: string) =>
-	request<{ meeting: Meeting }>('POST', '/meetings', { title }).then((r) => r.meeting)
+export const createMeeting = (
+	title: string,
+	init?: { theme?: string | null; settings?: RoomSettingsPatch },
+) => request<{ meeting: Meeting }>('POST', '/meetings', { title, ...init }).then((r) => r.meeting)
 
 /** The meeting's room and everything on its page. */
 export const getRoom = (id: string) => request<Room>('GET', `/meetings/${id}`)
@@ -88,10 +100,10 @@ export const getRoom = (id: string) => request<Room>('GET', `/meetings/${id}`)
 export const openRoom = (name: string, code?: string) =>
 	request<{ meetingId: string }>('POST', `/rooms/${name}/open`, { code }).then((r) => r.meetingId)
 
-/** Change the room's title, its name (which changes its link), or its theme. */
+/** Change the room's title, link name, theme, or per-room customization settings. */
 export const updateRoom = (
 	id: string,
-	changes: { title?: string; name?: string; theme?: string | null },
+	changes: { title?: string; name?: string; theme?: string | null; settings?: RoomSettingsPatch },
 ) => request<void>('PATCH', `/meetings/${id}`, changes)
 
 /** The room's theme background, which only people in the room can load. */
