@@ -58,7 +58,7 @@ import {
 	serveRecording,
 } from './recordings'
 import { roomApi } from './room-api'
-import { KEEP_ARCHIVED_MS, room, type TeamLink } from './rooms'
+import { KEEP_ARCHIVED_MS, parseRoomSettingsPatch, room, type TeamLink } from './rooms'
 import { CUSTOM_THEME, isBuiltinThemeId } from './themes'
 import { readToken, secretGeneration, signToken } from './tokens'
 
@@ -214,6 +214,7 @@ api.get('/export', async (c) => {
 				archived: isArchived,
 				theme: contents.theme,
 				hasCustomBackground: contents.hasCustomBackground,
+				settings: contents.settings,
 				description: contents.description,
 				meetings: contents.meetings,
 				polls: contents.polls.map(({ answers, ...poll }) => ({
@@ -282,8 +283,22 @@ api.get('/meetings/archived', async (c) => {
 
 api.post('/meetings', async (c) => {
 	if (c.get('viewer')?.role !== 'owner') return forbidden(c)
-	const title = cleanText((await readJson(c)).title, 80) || 'Meeting'
+	const body = await readJson(c)
+	const title = cleanText(body.title, 80) || 'Meeting'
+	const theme = body.theme
+	if ('theme' in body && theme !== null && !isBuiltinThemeId(theme)) {
+		return c.json({ error: 'invalid_theme' }, 400)
+	}
+	const initialSettings = 'settings' in body ? parseRoomSettingsPatch(body.settings) : null
+	if ('settings' in body && !initialSettings) {
+		return c.json({ error: 'invalid_settings' }, 400)
+	}
 	const [meeting] = await withNames(c.env, [await createMeeting(c.env, title)])
+	if (meeting) {
+		const roomsDo = room(c.env, meeting.id)
+		if ('theme' in body) await roomsDo.setTheme(theme as string | null)
+		if (initialSettings) await roomsDo.setSettings(initialSettings)
+	}
 	log('meeting_created')
 	return c.json({ meeting }, 201)
 })
@@ -315,14 +330,20 @@ api.patch('/meetings/:id', async (c) => {
 	if (!isOwnerOf(c, id)) return forbidden(c)
 	if (!(await getMeeting(c.env, id))) return c.json({ error: 'not_found' }, 404)
 	const body = await readJson(c)
+	const roomsDo = room(c.env, id)
 	// Check everything before changing anything, so a refused request changes nothing.
 	const theme = body.theme
 	const validTheme =
 		theme === null ||
 		isBuiltinThemeId(theme) ||
-		(theme === CUSTOM_THEME && Boolean(await room(c.env, id).customBackground()))
+		(theme === CUSTOM_THEME && Boolean(await roomsDo.customBackground()))
 	if ('theme' in body && !validTheme) {
 		return c.json({ error: 'invalid_theme' }, 400)
+	}
+	const nextSettings =
+		'settings' in body ? parseRoomSettingsPatch(body.settings, await roomsDo.settings()) : null
+	if ('settings' in body && !nextSettings) {
+		return c.json({ error: 'invalid_settings' }, 400)
 	}
 	const title = cleanText(body.title, 80)
 	if ('title' in body && !title) return c.json({ error: 'invalid_title' }, 400)
@@ -336,7 +357,8 @@ api.patch('/meetings/:id', async (c) => {
 	if ('name' in body && !(await names.rename(id, name))) {
 		return c.json({ error: 'name_taken' }, 409)
 	}
-	if ('theme' in body) await room(c.env, id).setTheme(theme as string | null)
+	if ('theme' in body) await roomsDo.setTheme(theme as string | null)
+	if (nextSettings) await roomsDo.setSettings(nextSettings)
 	log('room_updated')
 	return c.body(null, 204)
 })
@@ -600,7 +622,7 @@ app.get('/:name', async (c, next) => {
 app.notFound(async (c) => {
 	const response = await c.env.ASSETS.fetch(c.req.raw)
 	if (response.headers.get('Content-Type')?.startsWith('text/html')) {
-		return appPage(c.env, response)
+		return appPage(c.env, response, c.req.url)
 	}
 	return response
 })

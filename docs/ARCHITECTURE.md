@@ -17,8 +17,9 @@ browser ── /assets/*, /cards/*, icons  →  Static Assets (no Worker run, ex
    └── call media & signaling          ────▶ Cloudflare RealtimeKit ──(optional upload)──▶ RECORDINGS (R2)
 ```
 
-- **Static assets & HTML injection:** Built JS/CSS assets under `/assets/*` pass through the Worker so missing hashes return an uncached `404` instead of the SPA fallback HTML. All HTML responses are rewritten via `HTMLRewriter` (`worker/preview.ts`) to embed `window.__MEET_CONFIG__` and brand `<title>` / `<meta>` tags.
-- **Link previews (`/<name>`):** Chat apps fetch room URLs without `#<code>`. The Worker injects only the room's title and a generic Open Graph card (`/cards/blueprint.png` or `/cards/default.png`)—never private room art or contents.
+- **Static assets & HTML injection:** Built JS/CSS assets under `/assets/*` pass through the Worker so missing hashes return an uncached `404` instead of the SPA fallback HTML. All HTML responses are rewritten via `HTMLRewriter` (`worker/preview.ts`) to embed `window.__MEET_CONFIG__`, brand `<title>` / `<meta>` tags, and default Open Graph cards (`/cards/default.png`) on `/`.
+- **Link previews (`/<name>`):** Chat apps fetch room URLs without `#<code>`. The Worker injects only the room's title and its Open Graph card (`/cards/constellation.png`, `/cards/blueprint.png`, `/cards/topography.png`, `/cards/aurora.png`, `/cards/studio.png`, or `/cards/default.png`)—never private custom room art or room contents.
+- **Interactive UI & per-room customization:** Signed-out visitors at `/` (and `/welcome`) see `LandingPage` over a pure-canvas cursor-reactive 3D `PointCloud`, while rooms configured with the `constellation` theme also render `PointCloud` on their hero board and call setup screen. Each `MeetingRoom` Durable Object stores per-room `settings` (`subtitle`, `accent`, `sections`, `muteOnJoin`, `cameraOffOnJoin`) alongside its agenda, schedule, polls, and resources.
 
 ## Access & security model
 

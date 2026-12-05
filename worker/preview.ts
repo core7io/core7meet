@@ -7,8 +7,22 @@ import { isBuiltinThemeId } from './themes'
  * for link previews; custom room backgrounds are never exposed publicly.
  */
 
-export function appPage(env: Env, response: Response) {
-	return transformHtml(env, response)
+export function appPage(env: Env, response: Response, requestUrl?: string) {
+	if (!requestUrl) return transformHtml(env, response)
+	const url = new URL(requestUrl)
+	const origin = url.origin
+	const config = publicConfig(env)
+	const tags = openGraphTags([
+		['og:type', 'website'],
+		['og:site_name', config.brand.name],
+		['og:title', config.brand.name],
+		['og:description', 'Simple video meeting rooms with agendas, schedules, polls, and files.'],
+		['og:url', `${origin}${url.pathname}`],
+		['og:image', `${origin}/cards/default.png`],
+		['og:image:width', '1200'],
+		['og:image:height', '630'],
+	])
+	return transformHtml(env, response, undefined, tags)
 }
 
 export async function roomPage(
@@ -20,7 +34,7 @@ export async function roomPage(
 	const app = await env.ASSETS.fetch(new Request(new URL('/', origin)))
 	const config = publicConfig(env)
 	const card = `${origin}/cards/${room.theme && isBuiltinThemeId(room.theme) ? room.theme : 'default'}.png`
-	const tags = [
+	const tags = openGraphTags([
 		['og:type', 'website'],
 		['og:site_name', config.brand.name],
 		['og:title', room.title],
@@ -29,11 +43,15 @@ export async function roomPage(
 		['og:image', card],
 		['og:image:width', '1200'],
 		['og:image:height', '630'],
-	]
+	])
+	return transformHtml(env, app, room.title, tags)
+}
+
+function openGraphTags(entries: Array<[string, string]>) {
+	return entries
 		.map(([property, content]) => `<meta property="${property}" content="${escapeHtml(content)}">`)
 		.concat('<meta name="twitter:card" content="summary_large_image">')
 		.join('')
-	return transformHtml(env, app, room.title, tags)
 }
 
 function transformHtml(env: Env, response: Response, title?: string, extraHead = '') {

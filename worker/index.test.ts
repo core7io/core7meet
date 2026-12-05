@@ -6,7 +6,7 @@ import { directory } from './directory'
 import { HANDOFF_TYPE, signHandoffToken } from './handoff'
 import { app, sameSiteTarget } from './index'
 import { ownerAccount } from './owner'
-import { type MeetingRoom, room } from './rooms'
+import { DEFAULT_ROOM_SETTINGS, type MeetingRoom, room } from './rooms'
 
 type MeetingRoomInstance = MeetingRoom
 
@@ -1001,7 +1001,7 @@ describe('room link previews', () => {
 		expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/cards/default.png">`)
 	})
 
-	it('injects runtime brand config into app pages and leaves non-HTML assets untouched', async () => {
+	it('injects runtime brand config and default Open Graph tags into app pages, leaving non-HTML assets untouched', async () => {
 		fakeCloudflare()
 		const brandedEnv = {
 			...env,
@@ -1015,7 +1015,8 @@ describe('room link previews', () => {
 			expect(html).toContain('<meta name="application-name" content="Studio Meet">')
 			expect(html).toContain('href="https://cdn.example.test/logo.png"')
 			expect(html).toContain('window.__MEET_CONFIG__=')
-			expect(html).not.toContain('og:image')
+			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/cards/default.png">`)
+			expect(html).toContain('<meta property="og:title" content="Studio Meet">')
 		}
 		const manifest = await page('/site.webmanifest', brandedEnv)
 		expect(await manifest.text()).toBe('{"name":"Core7 Meet"}')
@@ -2566,5 +2567,231 @@ describe('API token, Ed25519 host handoff, health, and export', () => {
 			id: ARCHIVED_MEETING,
 			archived: true,
 		})
+	})
+})
+
+describe('curated room themes and per-room settings', () => {
+	const assets = {
+		fetch: async () =>
+			new Response(
+				'<!doctype html><html><head><title>Core7 Meet</title></head><body></body></html>',
+				{
+					headers: { 'Content-Type': 'text/html' },
+				},
+			),
+	}
+
+	it('returns default settings on fresh rooms and supports partial PATCH + clearing', async () => {
+		const owner = await ownerCookie()
+		fakeCloudflare()
+
+		const initial = await send(`/api/meetings/${MEETING}`, { cookie: owner })
+		expect(await initial.json()).toMatchObject({ settings: DEFAULT_ROOM_SETTINGS })
+
+		const patched = await send(`/api/meetings/${MEETING}`, {
+			method: 'PATCH',
+			cookie: owner,
+			body: JSON.stringify({
+				settings: {
+					subtitle: '  Weekly   architecture   review  ',
+					accent: '#F59E0B',
+					sections: { polls: false, schedule: false },
+					muteOnJoin: true,
+				},
+			}),
+		})
+		expect(patched.status).toBe(204)
+
+		const guest = (await guestCookie()).cookie
+		const updated = await send(`/api/meetings/${MEETING}`, { cookie: guest })
+		expect(await updated.json()).toMatchObject({
+			settings: {
+				subtitle: 'Weekly architecture review',
+				accent: '#f59e0b',
+				sections: {
+					description: true,
+					schedule: false,
+					polls: false,
+					resources: true,
+					recordings: true,
+				},
+				muteOnJoin: true,
+				cameraOffOnJoin: false,
+			},
+		})
+
+		const partial = await send(`/api/meetings/${MEETING}`, {
+			method: 'PATCH',
+			cookie: owner,
+			body: JSON.stringify({
+				settings: {
+					subtitle: null,
+					accent: null,
+					cameraOffOnJoin: true,
+				},
+			}),
+		})
+		expect(partial.status).toBe(204)
+		const cleared = await send(`/api/meetings/${MEETING}`, { cookie: owner })
+		expect(await cleared.json()).toMatchObject({
+			settings: {
+				subtitle: null,
+				accent: null,
+				sections: {
+					description: true,
+					schedule: false,
+					polls: false,
+					resources: true,
+					recordings: true,
+				},
+				muteOnJoin: true,
+				cameraOffOnJoin: true,
+			},
+		})
+
+		expect(
+			(
+				await send(`/api/meetings/${MEETING}`, {
+					method: 'PATCH',
+					cookie: guest,
+					body: JSON.stringify({ settings: { muteOnJoin: false } }),
+				})
+			).status,
+		).toBe(403)
+	})
+
+	it('rejects invalid room settings atomically without mutating title or theme', async () => {
+		const roomId = crypto.randomUUID()
+		const owner = await ownerCookie()
+		const calls = fakeCloudflare()
+
+		for (const badSettings of [
+			'not-an-object',
+			[],
+			{ accent: 'red' },
+			{ accent: '#123' },
+			{ subtitle: 42 },
+			{ sections: { polls: 'yes' } },
+			{ sections: { unknown: false } },
+			{ muteOnJoin: 1 },
+			{ cameraOffOnJoin: 'true' },
+			{ extraField: true },
+		]) {
+			const res = await send(`/api/meetings/${roomId}`, {
+				method: 'PATCH',
+				cookie: owner,
+				body: JSON.stringify({
+					title: 'Should Not Change',
+					theme: 'aurora',
+					settings: badSettings,
+				}),
+			})
+			expect(res.status).toBe(400)
+			expect(await res.json()).toEqual({ error: 'invalid_settings' })
+		}
+
+		expect(await room(env, roomId).theme()).toBeNull()
+		expect(await room(env, roomId).settings()).toEqual(DEFAULT_ROOM_SETTINGS)
+		expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
+	})
+
+	it('supports initial theme and purpose settings on POST /api/meetings and exports settings', async () => {
+		const owner = await ownerCookie()
+		const apiEnv = { ...env, API_TOKEN: 'api-secret-token-value-1234' } as unknown as Env
+		const calls = fakeCloudflare()
+
+		const badTheme = await send('/api/meetings', {
+			method: 'POST',
+			cookie: owner,
+			body: JSON.stringify({ title: 'Bad Theme Room', theme: 'unknown-theme' }),
+		})
+		expect(badTheme.status).toBe(400)
+		expect(await badTheme.json()).toEqual({ error: 'invalid_theme' })
+
+		const badSettings = await send('/api/meetings', {
+			method: 'POST',
+			cookie: owner,
+			body: JSON.stringify({ title: 'Bad Settings Room', settings: { muteOnJoin: 'yes' } }),
+		})
+		expect(badSettings.status).toBe(400)
+		expect(await badSettings.json()).toEqual({ error: 'invalid_settings' })
+		expect(calls.some((c) => c.method === 'POST')).toBe(false)
+
+		const created = await send('/api/meetings', {
+			method: 'POST',
+			cookie: owner,
+			body: JSON.stringify({
+				title: 'Workshop Room',
+				theme: 'constellation',
+				settings: {
+					subtitle: 'Hands-on session',
+					accent: '#10b981',
+					sections: { polls: false },
+					muteOnJoin: true,
+				},
+			}),
+		})
+		expect(created.status).toBe(201)
+
+		const roomRes = await send(`/api/meetings/${MEETING}`, { cookie: owner })
+		expect(await roomRes.json()).toMatchObject({
+			theme: 'constellation',
+			settings: {
+				subtitle: 'Hands-on session',
+				accent: '#10b981',
+				sections: {
+					description: true,
+					schedule: true,
+					polls: false,
+					resources: true,
+					recordings: true,
+				},
+				muteOnJoin: true,
+				cameraOffOnJoin: false,
+			},
+		})
+
+		const exported = await app.request(
+			`${ORIGIN}/api/export`,
+			{ headers: { Authorization: 'Bearer api-secret-token-value-1234' } },
+			apiEnv,
+		)
+		expect(exported.status).toBe(200)
+		const body = await exported.json<{
+			rooms: Array<{ id: string; theme: string | null; settings: typeof DEFAULT_ROOM_SETTINGS }>
+		}>()
+		expect(body.rooms.find((r) => r.id === MEETING)).toMatchObject({
+			theme: 'constellation',
+			settings: { subtitle: 'Hands-on session', accent: '#10b981', muteOnJoin: true },
+		})
+	})
+
+	it('serves all five curated built-in themes and room Open Graph cards', async () => {
+		const owner = await ownerCookie()
+		const slug = await roomName(MEETING)
+		fakeCloudflare()
+
+		for (const id of ['constellation', 'blueprint', 'topography', 'aurora', 'studio']) {
+			const res = await send(`/api/meetings/${MEETING}`, {
+				method: 'PATCH',
+				cookie: owner,
+				body: JSON.stringify({ theme: id }),
+			})
+			expect(res.status).toBe(204)
+
+			const bg = await send(`/api/meetings/${MEETING}/background?theme=${id}`, { cookie: owner })
+			expect(bg.status).toBe(200)
+			expect(bg.headers.get('Content-Type')).toBe('image/svg+xml')
+			expect(await bg.text()).toContain('<svg')
+
+			const ogRes = await app.request(
+				`${ORIGIN}/${slug}`,
+				{},
+				{ ...env, ASSETS: assets as unknown as Fetcher },
+			)
+			expect(await ogRes.text()).toContain(
+				`<meta property="og:image" content="${ORIGIN}/cards/${id}.png">`,
+			)
+		}
 	})
 })

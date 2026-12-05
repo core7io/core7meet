@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <title>Warm Studio</title>
+  <defs>
+    <radialGradient id="charcoal" cx="62%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#2b2019"/>
+      <stop offset="0.55" stop-color="#17110d"/>
+      <stop offset="1" stop-color="#0b0806"/>
+    </radialGradient>
+    <radialGradient id="keylight" cx="76%" cy="22%" r="54%">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.28"/>
+      <stop offset="0.5" stop-color="#ea580c" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="filllight" cx="18%" cy="84%" r="48%">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#charcoal)"/>
+  <rect width="1920" height="1080" fill="url(#keylight)"/>
+  <rect width="1920" height="1080" fill="url(#filllight)"/>
+  <g fill="none" stroke="#fbbf24" stroke-opacity="0.14" stroke-width="1.2">
+    <circle cx="1460" cy="240" r="220"/>
+    <circle cx="1460" cy="240" r="380"/>
+    <circle cx="1460" cy="240" r="560" stroke-dasharray="6 10"/>
+    <circle cx="1460" cy="240" r="760"/>
+    <path d="M0 840 H 1920" stroke-opacity="0.12"/>
+    <path d="M0 872 H 1920" stroke-opacity="0.07"/>
+  </g>
+</svg>

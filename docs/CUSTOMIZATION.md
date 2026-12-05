@@ -22,12 +22,22 @@ Invalid hex colors or unsafe URLs (such as `javascript:` or protocol-relative `/
 
 When the Worker serves an HTML page, `worker/preview.ts` rewrites `<title>`, `application-name`, optional icon `<link>` tags, and embeds `window.__MEET_CONFIG__` in `<head>` with `Cache-Control: no-cache` so branding applies immediately with no flash. Non-HTML static files are returned untouched.
 
+## Per-room customization
+
+Every room can be customized independently from the in-room **Settings** drawer on `/<name>` or under **Room settings** on `/`:
+
+- **Title, subtitle, and link name:** Set a short room subtitle displayed under the room title, or rename `/<name>`.
+- **Theme:** Pick **Plain** (grid), **Point Cloud** (`constellation` — live cursor-reactive 3D point cloud on the room board and call setup screen), **Blueprint** (`blueprint`), **Topography** (`topography`), **Aurora** (`aurora`), **Warm Studio** (`studio`), or upload a private custom background (`custom`).
+- **Room accent:** Override the deployment's `BRAND_ACCENT` per room (curated swatches or any hex color), updating buttons, borders, point-cloud highlights, and RealtimeKit's UI palette when viewing or joining that room.
+- **Purpose presets & sections:** Apply one-click templates (**Team room**, **Client call**, **Workshop**, **Quick call**) or toggle individual sections (**Agenda**, **Schedule**, **Polls**, **Resources**, **Recordings**) per room.
+- **Call join defaults:** Configure whether participants join with their microphone muted (`muteOnJoin`) or camera off (`cameraOffOnJoin`) by default.
+
 ## Custom room backgrounds
 
 You can keep instance-specific or private room backgrounds completely out of source control:
 
-1. Open **Your meetings** → expand **Room settings** on a room.
-2. Click **Upload background** and choose an `.svg`, `.png`, `.jpg`, or `.webp` file up to 5 MB.
+1. Open a room's **Settings** drawer (or **Your meetings** → **Room settings**).
+2. Click **Upload image** and choose an `.svg`, `.png`, `.jpg`, or `.webp` file up to 5 MB.
 3. The background is stored in the room's `FILES` R2 bucket (`rooms/<meeting id>/background`) and served via `/api/meetings/:id/background` **only to the owner and guests holding that room's team link**.
 
 Security and privacy details:
@@ -37,7 +47,7 @@ Security and privacy details:
 
 ## Built-in themes & link-preview cards
 
-Built-in themes live in `worker/themes/` (currently `blueprint`), mapped in `worker/themes.ts` and `src/themes.ts`.
+Built-in themes live in `worker/themes/` (`constellation`, `blueprint`, `topography`, `aurora`, `studio`), mapped in `worker/themes.ts` and `src/themes.ts`.
 
 To regenerate link-preview cards (`public/cards/*.png`, 1200×630) for your brand name/logo or after editing `worker/themes/*.svg`:
 
@@ -45,7 +55,7 @@ To regenerate link-preview cards (`public/cards/*.png`, 1200×630) for your bran
 BRAND_NAME="My Meet" BRAND_LOGO=./path/to/logo.png node scripts/render-cards.mjs
 ```
 
-This writes `public/cards/default.png` and one `.png` per built-in theme SVG (stripping `<title>` and `<text>` elements from SVGs).
+This writes `public/cards/default.png` (used by `/` landing links and private custom backgrounds) and one `.png` per built-in theme SVG (stripping `<title>` and `<text>` elements from SVGs).
 
 ## RealtimeKit call presets
 

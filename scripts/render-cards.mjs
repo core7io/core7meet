@@ -30,7 +30,7 @@ const escapeHtml = (text) =>
 	)
 
 const iconMarkup = existsSync(logoPath)
-	? `<img src="data:${mimeFor(logoPath)};base64,${readFileSync(logoPath).toString('base64')}" style="width:180px;height:180px;border-radius:40px;object-fit:cover">`
+	? `<img src="data:${mimeFor(logoPath)};base64,${readFileSync(logoPath).toString('base64')}" style="width:140px;height:140px;border-radius:32px;object-fit:cover;box-shadow:0 20px 50px rgba(0,0,0,0.45)">`
 	: ''
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined })
@@ -49,9 +49,18 @@ for (const file of readdirSync(themes).filter((name) => name.endsWith('.svg'))) 
 	console.log(`cards/${file.replace(/\.svg$/, '.png')}`)
 }
 
-await page.setContent(`<body style="margin:0;height:630px;display:grid;place-content:center;justify-items:center;gap:28px;background:#f4f4f5;font-family:system-ui,sans-serif">
-	${iconMarkup}
-	<div style="font-size:64px;font-weight:700;color:#18181b;letter-spacing:-1px">${escapeHtml(brandName)}</div>
+const constellationBg = readFileSync(new URL('constellation.svg', themes), 'utf8')
+	.replace(/<title>[\s\S]*?<\/title>/g, '')
+	.replace(/<text\b[\s\S]*?<\/text>/g, '')
+
+await page.setContent(`
+<body style="margin:0;width:1200px;height:630px;position:relative;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:26px;background:#070d1f;font-family:system-ui,-apple-system,sans-serif">
+	<img src="data:image/svg+xml;base64,${Buffer.from(constellationBg).toString('base64')}" style="position:absolute;inset:0;width:1200px;height:630px;object-fit:cover;opacity:0.65">
+	<div style="position:absolute;inset:0;background:radial-gradient(ellipse 68% 70% at center,rgba(7,13,31,0.72),rgba(7,13,31,0.28))"></div>
+	<div style="position:relative;display:grid;place-items:center;gap:24px;text-align:center">
+		${iconMarkup}
+		<div style="font-size:66px;font-weight:800;color:#e6eefc;letter-spacing:-0.025em;text-shadow:0 4px 24px rgba(0,0,0,0.6)">${escapeHtml(brandName)}</div>
+	</div>
 </body>`)
 await page.screenshot({ path: new URL('default.png', cards).pathname })
 console.log('cards/default.png')

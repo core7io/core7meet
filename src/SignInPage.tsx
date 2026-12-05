@@ -11,6 +11,7 @@ import {
 } from './api'
 import { parentLabel, useAppConfig } from './brand'
 import { Logo } from './Logo'
+import { PointCloud } from './PointCloud'
 import { field, Notice, primaryButton, quietButton } from './ui'
 
 /**
@@ -93,130 +94,138 @@ export function SignInPage({ themeButton }: { themeButton: ReactNode }) {
 	}
 
 	return (
-		<div className="flex min-h-full flex-col">
+		<div className="relative isolate flex min-h-full flex-col overflow-hidden">
+			<div className="pointer-events-none absolute inset-0 -z-10">
+				<PointCloud variant="subtle" />
+			</div>
 			<header className="flex items-center justify-between gap-2 p-3 text-sm">
-				{brand.parentUrl && parent ? (
-					<a href={brand.parentUrl} className={`${quietButton} whitespace-nowrap`}>
-						← {parent}
+				<div className="flex items-center gap-1">
+					<a href="/" className={`${quietButton} whitespace-nowrap`}>
+						← Home
 					</a>
-				) : (
-					<span />
-				)}
+					{brand.parentUrl && parent && (
+						<a href={brand.parentUrl} className={`${quietButton} whitespace-nowrap`}>
+							{parent}
+						</a>
+					)}
+				</div>
 				{themeButton}
 			</header>
-			<main className="mx-auto w-full max-w-sm flex-1 space-y-6 px-4 pt-8">
-				<Logo />
-				{options === null && <p className="text-sm text-muted">Loading…</p>}
-				{options?.passwordSignIn && (
-					<form onSubmit={submit} className="space-y-3 text-sm">
-						<label className="flex flex-col gap-1">
-							<span className="text-muted">Email</span>
-							<input
-								type="email"
-								name="username"
-								autoComplete="username"
-								value={email}
-								onChange={(event) => setEmail(event.target.value)}
-								required
-								className={field}
-							/>
-						</label>
-						<label className="flex flex-col gap-1">
-							<span className="text-muted">Password</span>
-							<input
-								type="password"
-								name="password"
-								autoComplete="current-password"
-								value={password}
-								onChange={(event) => setPassword(event.target.value)}
-								required
-								className={field}
-							/>
-						</label>
-						{needsCode && (
+			<main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pb-10">
+				<div className="space-y-6 rounded-2xl border border-line bg-panel/85 p-6 shadow-xl backdrop-blur-md">
+					<Logo />
+					{options === null && <p className="text-sm text-muted">Loading…</p>}
+					{options?.passwordSignIn && (
+						<form onSubmit={submit} className="space-y-3 text-sm">
 							<label className="flex flex-col gap-1">
-								<span className="text-muted">
-									This browser is new. Enter the 6-digit code from your authenticator.
-								</span>
+								<span className="text-muted">Email</span>
 								<input
-									ref={codeInput}
-									name="totp"
-									autoComplete="one-time-code"
-									inputMode="numeric"
-									pattern="[0-9 ]{6,7}"
-									value={code}
-									onChange={(event) => setCode(event.target.value)}
+									type="email"
+									name="username"
+									autoComplete="username"
+									value={email}
+									onChange={(event) => setEmail(event.target.value)}
 									required
-									className={`${field} tracking-widest`}
+									className={field}
 								/>
 							</label>
-						)}
-						{error && <p className="text-red-600 dark:text-red-400">{error}</p>}
-						<button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
-							Sign in
-						</button>
-					</form>
-				)}
-				{options && !options.passwordSignIn && options.bootstrap && (
-					<form onSubmit={submitBootstrap} className="space-y-3 text-sm">
+							<label className="flex flex-col gap-1">
+								<span className="text-muted">Password</span>
+								<input
+									type="password"
+									name="password"
+									autoComplete="current-password"
+									value={password}
+									onChange={(event) => setPassword(event.target.value)}
+									required
+									className={field}
+								/>
+							</label>
+							{needsCode && (
+								<label className="flex flex-col gap-1">
+									<span className="text-muted">
+										This browser is new. Enter the 6-digit code from your authenticator.
+									</span>
+									<input
+										ref={codeInput}
+										name="totp"
+										autoComplete="one-time-code"
+										inputMode="numeric"
+										pattern="[0-9 ]{6,7}"
+										value={code}
+										onChange={(event) => setCode(event.target.value)}
+										required
+										className={`${field} tracking-widest`}
+									/>
+								</label>
+							)}
+							{error && <p className="text-red-600 dark:text-red-400">{error}</p>}
+							<button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
+								Sign in
+							</button>
+						</form>
+					)}
+					{options && !options.passwordSignIn && options.bootstrap && (
+						<form onSubmit={submitBootstrap} className="space-y-3 text-sm">
+							<Notice>
+								Enter your owner email and setup secret to sign in and set up your password.
+							</Notice>
+							<label className="flex flex-col gap-1">
+								<span className="text-muted">Email</span>
+								<input
+									type="email"
+									name="email"
+									autoComplete="username"
+									value={email}
+									onChange={(event) => setEmail(event.target.value)}
+									required
+									className={field}
+								/>
+							</label>
+							<label className="flex flex-col gap-1">
+								<span className="text-muted">Setup secret</span>
+								<input
+									type="password"
+									name="secret"
+									autoComplete="off"
+									value={secret}
+									onChange={(event) => setSecret(event.target.value)}
+									required
+									className={field}
+								/>
+							</label>
+							{error && <p className="text-red-600 dark:text-red-400">{error}</p>}
+							<button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
+								Continue setup
+							</button>
+						</form>
+					)}
+					{options && !options.passwordSignIn && !options.bootstrap && options.emailSignIn && (
 						<Notice>
-							Enter your owner email and setup secret to sign in and set up your password.
+							Sign in with a code sent to your email. Once in, you can set up a password.
 						</Notice>
-						<label className="flex flex-col gap-1">
-							<span className="text-muted">Email</span>
-							<input
-								type="email"
-								name="email"
-								autoComplete="username"
-								value={email}
-								onChange={(event) => setEmail(event.target.value)}
-								required
-								className={field}
-							/>
-						</label>
-						<label className="flex flex-col gap-1">
-							<span className="text-muted">Setup secret</span>
-							<input
-								type="password"
-								name="secret"
-								autoComplete="off"
-								value={secret}
-								onChange={(event) => setSecret(event.target.value)}
-								required
-								className={field}
-							/>
-						</label>
-						{error && <p className="text-red-600 dark:text-red-400">{error}</p>}
-						<button type="submit" disabled={busy} className={`${primaryButton} w-full`}>
-							Continue setup
-						</button>
-					</form>
-				)}
-				{options && !options.passwordSignIn && !options.bootstrap && options.emailSignIn && (
-					<Notice>
-						Sign in with a code sent to your email. Once in, you can set up a password.
-					</Notice>
-				)}
-				{options && !options.passwordSignIn && !options.bootstrap && !options.emailSignIn && (
-					<Notice>
-						Owner sign-in is not set up yet. Configure <code>OWNER_BOOTSTRAP_SECRET</code> or
-						Cloudflare Access to set your initial password.
-					</Notice>
-				)}
-				{options?.emailSignIn && (
-					<a
-						href={emailSignInHref(back)}
-						className={
-							options.passwordSignIn || options.bootstrap
-								? 'block text-center text-sm text-muted underline'
-								: `${primaryButton} block text-center`
-						}
-					>
-						{options.passwordSignIn
-							? 'Lost your password? Sign in with an emailed code'
-							: 'Email me a code'}
-					</a>
-				)}
+					)}
+					{options && !options.passwordSignIn && !options.bootstrap && !options.emailSignIn && (
+						<Notice>
+							Owner sign-in is not set up yet. Configure <code>OWNER_BOOTSTRAP_SECRET</code> or
+							Cloudflare Access to set your initial password.
+						</Notice>
+					)}
+					{options?.emailSignIn && (
+						<a
+							href={emailSignInHref(back)}
+							className={
+								options.passwordSignIn || options.bootstrap
+									? 'block text-center text-sm text-muted underline'
+									: `${primaryButton} block text-center`
+							}
+						>
+							{options.passwordSignIn
+								? 'Lost your password? Sign in with an emailed code'
+								: 'Email me a code'}
+						</a>
+					)}
+				</div>
 			</main>
 		</div>
 	)

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { backgroundSrc, getTeamLink, type Room } from '../api'
+import { backgroundSrc, DEFAULT_ROOM_SETTINGS, getTeamLink, type Room } from '../api'
 import { CopyLinkButton } from '../CopyLinkButton'
 import { CalendarIcon, CopyIcon } from '../icons'
-import { themeColors } from '../themes'
+import { PointCloud } from '../PointCloud'
+import { findTheme, themeColors } from '../themes'
 import {
 	downloadCalendarFile,
 	endOf,
@@ -34,6 +35,9 @@ const boardButton =
  */
 export function Board({ room, owner }: { room: Room; owner: boolean }) {
 	const now = useNow()
+	const settings = room.settings ?? DEFAULT_ROOM_SETTINGS
+	const themeInfo = findTheme(room.theme)
+	const animated = Boolean(themeInfo?.animated)
 	const hasBackground = room.theme !== null && themeColors(room.theme) !== null
 	const next = room.meetings.find((m) => endOf(m.start, m.minutes).getTime() > now)
 	const start = next ? new Date(next.start) : null
@@ -44,21 +48,43 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 	return (
 		<section
 			aria-label="Next meeting"
-			className={`relative isolate overflow-hidden rounded-2xl bg-board text-white shadow-[0_1px_0_rgb(255_255_255/0.06)_inset] ${hasBackground ? 'bg-cover bg-center' : 'board-grid'}`}
+			className={`relative isolate overflow-hidden rounded-2xl bg-board text-white shadow-[0_1px_0_rgb(255_255_255/0.06)_inset] ${
+				hasBackground && !animated ? 'bg-cover bg-center' : animated ? '' : 'board-grid'
+			}`}
 			style={
-				hasBackground && room.theme
+				hasBackground && !animated && room.theme
 					? {
 							backgroundImage: `radial-gradient(ellipse 50% 60% at center, rgb(5 10 24 / 0.8), rgb(5 10 24 / 0.25)), url(${backgroundSrc(room.meeting.id, room.theme, room.backgroundRev)})`,
 						}
 					: undefined
 			}
 		>
+			{animated && (
+				<div className="pointer-events-none absolute inset-0 -z-10">
+					<PointCloud variant="constellation" accent={settings.accent} />
+					<div
+						aria-hidden="true"
+						className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_center,rgb(5_10_24/0.42),rgb(5_10_24/0.08))]"
+					/>
+				</div>
+			)}
 			<div
 				className={`flex min-h-80 flex-col justify-between gap-10 px-6 py-8 sm:min-h-96 sm:px-10 sm:py-10 ${align} ${centered ? '[text-shadow:0_1px_3px_rgb(0_0_0/0.6)]' : ''}`}
 			>
-				<h1 className="widest max-w-3xl text-balance text-3xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
-					{room.meeting.title}
-				</h1>
+				<div>
+					<h1 className="widest max-w-3xl text-balance text-3xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
+						{room.meeting.title}
+					</h1>
+					{settings.subtitle && (
+						<p
+							className={`mt-2.5 max-w-2xl text-sm font-medium text-white/80 sm:text-base ${
+								centered ? 'mx-auto' : ''
+							}`}
+						>
+							{settings.subtitle}
+						</p>
+					)}
+				</div>
 
 				<div className={`flex flex-col gap-3 ${align}`}>
 					{next && start ? (
