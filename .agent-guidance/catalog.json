@@ -325,6 +325,21 @@
       ]
     },
     {
+      "id": "council",
+      "source": "skills/council/SKILL.md",
+      "when": "Running a scored review by several models from different vendors, or the review seat at a checkpoint.",
+      "match": [
+        [
+          "council"
+        ]
+      ],
+      "kinds": [
+        "code",
+        "design",
+        "review"
+      ]
+    },
+    {
       "id": "service-workflows",
       "preference": "service-workflows",
       "when": "Choosing Effect or structuring a substantial TypeScript service workflow.",

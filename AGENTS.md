@@ -117,32 +117,28 @@ This project's CI budget is US$7 a month (wayof7's default).
 ### Read when relevant
 
 - `.agent-guidance/guidance/code-design.md`: Where code belongs, small interfaces, visible effects, replacing old paths and truthful contracts.
-- `.agent-guidance/guidance/proportional-verification.md` (trial): Where expensive checks go (a fast gate per change, the rest at checkpoints), how to protect against breaks you can't take back, the review seat, and how proof grows by stage.
+- `.agent-guidance/guidance/proportional-verification.md` (trial): Where expensive checks go, protecting against breaks you can't take back, the review seat, and proof by stage.
 - `.agent-guidance/preferences/cloudflare.md`: Cloudflare Workers choices, where Cloudflare's current docs and skills live, and the date they were checked.
 - `.agent-guidance/preferences/models.md`: Preferred models for kinds of work.
-- `.agent-guidance/preferences/review-seat.md` (trial): Who fills the independent, adversarial review seat.
+- `.agent-guidance/preferences/review-seat.md` (trial): Who fills the independent review seat, a council of five models.
 - `.agent-guidance/preferences/t3code.md` (trial): Which T3 Code feature serves which job.
 - `.agent-guidance/preferences/technology.md`: Preferred stacks and providers.
 - `.agent-guidance/roles/builder.md`: What good building work looks like.
 - `.agent-guidance/roles/planner.md`: What a useful plan for a substantial or ambiguous request looks like.
 - `.agent-guidance/roles/reviewer.md`: What a useful review looks like.
 - `.agent-guidance/blueprints/web-app.md`: A starting shape for a web application or content site.
+- Skill `council` (trial): A scored review by several vendors' models that decides what gets fixed and when review stops.
 - Skill `guidance-design-change`: Design substantial code changes, new module boundaries or significant technology choices.
 - Skill `guidance-review-change`: Review code changes for defects, unclear ownership, hidden effects and leftover old paths.
 - Skill `ship` (trial): Carry a change to a ready pull request or a merge and own what arrives after.
-- `.agent-guidance/REFERENCES.md`: The sources these ideas build on.
-
-`python3 .agent-guidance/query.py find --task "<the task>"` suggests guidance for a task,
-and `python3 .agent-guidance/query.py pref <key>` reads one preference. Run them from the
-project root.
 
 ### Keeping guidance current
 
-- If a pull or rebase brings changes to `.agent-guidance/` or this section mid-task,
-  reread this section, say in your report what changed, and redo finished work only
-  if the change requires it.
-- When you're corrected on how you worked, find guidance that contradicts the task,
-  the code or other guidance, or work out something another project would need,
+- If a pull brings changes to `.agent-guidance/` or this section mid-task, reread
+  this section and report what changed; redo finished work only if the change
+  requires it.
+- When you're corrected on how you worked, find guidance that contradicts the task
+  or other guidance, or learn something another project would need,
   append one line to `.agent-guidance/evidence.jsonl`:
   `{"date": "YYYY-MM-DD", "item": "<item id, if one applies>", "note": "what happened"}`.
 

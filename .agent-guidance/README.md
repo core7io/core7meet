@@ -5,21 +5,24 @@ guidance in wayof7, or the project's choices in `project.json`.
 
 The marked section of the project's AGENTS.md says when to read each item.
 `source.json` records the source revision, the items and their hashes.
+From the project root, `python3 .agent-guidance/query.py find --task "<the task>"` suggests
+guidance for a task and `python3 .agent-guidance/query.py pref <key>` reads one preference.
 
 ## Items
 
 - `code-design` (principle, on-demand): Where code belongs, small interfaces, visible effects, replacing old paths and truthful contracts. Read it when designing or reviewing code.
-- `proportional-verification` (principle, on-demand): Where expensive checks go (a fast gate per change, the rest at checkpoints), how to protect against breaks you can't take back, the review seat, and how proof grows by stage. Read it when deciding what to check before merging or at a release.
+- `proportional-verification` (principle, on-demand): Where expensive checks go, protecting against breaks you can't take back, the review seat, and proof by stage. Read it when deciding what to check before merging or at a release.
 - `working` (principle, always): How agents work by default.
 - `cloudflare` (preference, on-demand): Cloudflare Workers choices, where Cloudflare's current docs and skills live, and the date they were checked. Read it before building, configuring or testing a Worker.
 - `models` (preference, on-demand): Preferred models for kinds of work. Read it when choosing a model.
-- `review-seat` (preference, on-demand): Who fills the independent, adversarial review seat. Read it when a change needs that review; a project may override it.
+- `review-seat` (preference, on-demand): Who fills the independent review seat, a council of five models. Read it when a change needs that review; a project may override it.
 - `t3code` (preference, on-demand): Which T3 Code feature serves which job. Read it before delegating, following a pull request, or setting up worktrees or project scripts in T3 Code.
 - `technology` (preference, on-demand): Preferred stacks and providers. Read it before choosing a technology.
 - `builder` (role, on-demand): What good building work looks like.
 - `planner` (role, on-demand): What a useful plan for a substantial or ambiguous request looks like.
 - `reviewer` (role, on-demand): What a useful review looks like.
 - `web-app` (blueprint, on-demand): A starting shape for a web application or content site.
+- `council` (skill, on-demand): A scored review by several vendors' models that decides what gets fixed and when review stops. Invoke it with council.
 - `guidance-design-change` (skill, on-demand): Design substantial code changes, new module boundaries or significant technology choices. Use for requested architecture or design; routine edits need no separate workflow.
 - `guidance-review-change` (skill, on-demand): Review code changes for defects, unclear ownership, hidden effects and leftover old paths. Use for a requested code review or assessment; not prose review or automatic review stages.
 - `ship` (skill, on-demand): Carry a change to a ready pull request or a merge and own what arrives after. Invoke it with ship, ship ready or ship merge.

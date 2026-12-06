@@ -34,11 +34,16 @@ Choose the proof from what the diff changes, not from habit.
   exists. One narrow run, not the slow suite.
 - Run slow suites where the project puts them: at its checkpoints.
 - Start an independent review, by a reviewer that didn't build the change, at
-  a checkpoint and for a change whose mistakes would be expensive: a new module
-  boundary, a pattern others will copy, or anything touching content, secrets
-  or authority. Hold the merge for it only when the change could lose content,
-  leak a secret or bypass an authority check; otherwise merge and fold its
-  findings in, but receive them before you report done.
+  a checkpoint and for a change whose mistakes would be expensive: a change to
+  who may see or do something, a new wait or concurrent path, a changed stored
+  format, a new module boundary or concept, a pattern others will copy, or
+  anything touching content or secrets. Such a design is reviewed before it is
+  built; if you reach this step without that review, get it now. Hold the
+  merge for it only when the change could lose content, leak a secret or bypass
+  an authority check, and not even then at the iterate stage while nobody uses
+  the project and it holds no real data: there its findings hold the
+  checkpoint. Otherwise merge and fold its findings in, but receive them before
+  you report done.
 - A failure the change can't cause doesn't hold it up: check it on the target
   branch, report it and carry on.
 
@@ -56,7 +61,11 @@ On each change:
 
 - A failed check: fix it if the change caused it; otherwise treat it as above.
 - A review comment or bot finding: check it against the source, then fix it or
-  answer it. A new push doesn't settle an earlier finding.
+  answer it. At the iterate stage, fix it before merging only when ordinary use
+  reaches it or the fix is small and adds no state or branch; defer the rest to
+  an issue under the project's label, linked from the pull request, which the
+  checkpoint sweeps. Deferring it that way answers it. A new push doesn't settle
+  an earlier finding.
 - The same kind of finding coming back after a fix: stop patching and
   reconsider the design.
 

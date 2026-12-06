@@ -8,16 +8,18 @@ a routing engine.
 | --- | --- | --- | --- |
 | Routine implementation | Claude Opus 5.5 (`claude-opus-5-5`), medium effort | Unset | Bounded, settled edits |
 | Read-only search, diagnosis, triage and log summaries | Claude Haiku 5.5 (`claude-haiku-5-5`) | Opus 5.5 at low effort | Check its conclusion before acting on it. Not for authority, persistence or spec work |
-| Substantial implementation | Claude Opus 5.5 (`claude-opus-5-5`), high effort | Opus at xhigh | xhigh for hard contract, authority, persistence or concurrency work |
+| Coordinating or leading a multi-agent effort | Claude Fable 5.2 (`claude-fable-5-2`), for as long as the token allowance covers it | Claude Opus 5.5 (`claude-opus-5-5`) | Chosen when the session starts; its builders keep the implementation row below. Recorded by CT, 2026-11-10 |
+| Substantial implementation | Claude Opus 5.5 (`claude-opus-5-5`), high effort, fast mode | Opus at xhigh | xhigh for hard contract, authority, persistence or concurrency work. Fast mode recorded by CT, 2026-11-10 |
 | Substantial design or ambiguous problem | The current session's model | GPT-6.1 Sol (`gpt-6.1-sol`), xhigh, for a second opinion | Sol tends toward caution; weigh its added gates and tests against the project's stage |
 
 Review, requested or at a checkpoint, is the [review seat](review-seat.md).
 
 Never run above xhigh effort; never use max or ultra. Recorded by CT, 2026-10-16.
 
-Use Opus or Haiku, not Sonnet. Both are cheap on cached tokens. In CT's
-experience Sonnet uses many more tokens for the same work without a matching
-cache discount, so an Opus run often costs less for the work done. Recorded by
+Use Fable, Opus or Haiku as the table says, not Sonnet. Opus and Haiku are
+cheap on cached tokens. In CT's experience Sonnet uses many more tokens for the
+same work without a matching cache discount, so an Opus run often costs less for
+the work done. Recorded by
 CT, 2026-10-23.
 
 ## Delegating

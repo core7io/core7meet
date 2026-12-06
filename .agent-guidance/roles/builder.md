@@ -13,7 +13,10 @@ the concepts that own it, and say what you would build by mistake if you copied
 a familiar product or the nearest existing code. Put it in the pull request.
 When the work was delegated, send the scenario to the lead and wait for an
 answer before building any meaning or boundary the brief leaves unsettled; a
-scenario agreed in the brief is enough.
+scenario agreed in the brief is enough. Where an answer can be lost midway, as
+in provisioning, payments or retries, the scenario is a table of each state
+against each request and failure, with a table-driven test: one change took
+four review rounds, each finding another undecided transition, until it had one.
 
 Build one useful flow end to end before generalizing. When the change replaces
 something, move its callers and delete the old path. Remove dead or superseded
