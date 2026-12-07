@@ -10,8 +10,8 @@ The variable names and semantics align with `core7web`'s site look configuration
 | ------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `BRAND_NAME`        | `Core7 Meet` | App title, `<title>`, `og:site_name`, TOTP issuer, and `.ics` calendar `PRODID` (up to 80 chars).                             |
 | `BRAND_LOGO_URL`    | `null`       | Root-relative (`/logo.png`) or `https://` logo URL shown in the header, favicons, and RealtimeKit presets (via `pnpm setup`). |
-| `BRAND_ACCENT`      | `#3b82f6`    | 6-digit hex color (`#rrggbb` or `rrggbb`). Derives the full 300–700 button/focus/RealtimeKit palette automatically.           |
-| `BRAND_INK`         | `#0d1b33`    | 6-digit hex color for primary text in light mode. Dark mode retains high-contrast light text automatically.                   |
+| `BRAND_ACCENT`      | `#3b82f6`    | 6-digit hex color (`#rrggbb` or `rrggbb`). Derives the full 300–700 accent, focus and RealtimeKit palette automatically.      |
+| `BRAND_INK`         | `#09090b`    | 6-digit hex color for primary text and main buttons in light mode. Dark mode keeps high-contrast light text automatically.    |
 | `BRAND_HEADING`     | `sans`       | Heading typeface style: `sans` (Geist) or `serif`.                                                                            |
 | `BRAND_PARENT_NAME` | `null`       | Label for the back link in headers when `BRAND_PARENT_URL` is set (defaults to the URL's hostname).                           |
 | `BRAND_PARENT_URL`  | `null`       | Optional `http://` or `https://` link back to your main website.                                                              |
@@ -28,7 +28,7 @@ Every room can be customized independently from the in-room **Settings** drawer 
 
 - **Title, subtitle, and link name:** Set a short room subtitle displayed under the room title, or rename `/<name>`.
 - **Theme:** Pick **Plain** (grid), **Point Cloud** (`constellation` — live cursor-reactive 3D point cloud on the room board and call setup screen), **Blueprint** (`blueprint`), **Topography** (`topography`), **Aurora** (`aurora`), **Warm Studio** (`studio`), or upload a private custom background (`custom`).
-- **Room accent:** Override the deployment's `BRAND_ACCENT` per room (curated swatches or any hex color), updating buttons, borders, point-cloud highlights, and RealtimeKit's UI palette when viewing or joining that room.
+- **Room accent:** Override the deployment's `BRAND_ACCENT` per room (curated swatches or any hex color), updating focus rings, selections, links, the logo's core, point-cloud highlights, and RealtimeKit's UI palette when viewing or joining that room.
 - **Purpose presets & sections:** Apply one-click templates (**Team room**, **Client call**, **Workshop**, **Quick call**) or toggle individual sections (**Agenda**, **Schedule**, **Polls**, **Resources**, **Recordings**) per room.
 - **Call join defaults:** Configure whether participants join with their microphone muted (`muteOnJoin`) or camera off (`cameraOffOnJoin`) by default.
 
@@ -44,6 +44,12 @@ Security and privacy details:
 
 - Backgrounds are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`, `X-Content-Type-Options: nosniff`, and `Vary: Cookie`.
 - Public link previews (`/<name>`) for rooms with a custom background always use `/cards/default.png` so private room art is never exposed to link scrapers.
+
+## The default Core7 look
+
+Without `BRAND_*` overrides, the app uses the Core7 identity: a monochrome palette (neutral greys in light and dark, a graphite room board), Geist for interface text and headings, the Octa-7 mark with a lowercase Chakra Petch `core7` wordmark, and Core7 Meet's cobalt accent. Main buttons are ink on paper; the accent marks focus, selection, links and highlights. The palette lives as CSS variables in `src/styles.css`, and both fonts are self-hosted.
+
+The default favicons and app icons (`public/favicon.*`, `public/core7-icon.*`, `public/apple-touch-icon.png`, `public/android-chrome-*.png`) come from `node scripts/render-icons.mjs`. Setting `BRAND_LOGO_URL` swaps the page's icon links for your logo at runtime; the install icons listed in `public/site.webmanifest` stay as built, so replace those files in your build if you need them changed.
 
 ## Built-in themes & link-preview cards
 
