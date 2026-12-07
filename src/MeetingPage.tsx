@@ -35,7 +35,7 @@ import { findTheme, themeColors } from './themes'
 import { Notice, primaryButton, secondaryButton } from './ui'
 
 /** The app's own typeface, already loaded; without it the call falls back to the browser's. */
-const FONT = '"Archivo Variable", ui-sans-serif, system-ui, sans-serif'
+const FONT = '"Geist Variable", ui-sans-serif, system-ui, sans-serif'
 
 /** The meeting screen's colors: the app's own (`src/styles.css`), with the configured brand accent. */
 function meetingColors(
@@ -50,14 +50,14 @@ function meetingColors(
 					brand,
 					background: {
 						1000: '#ffffff',
-						900: '#f3f5f9',
-						800: '#e8ecf3',
-						700: '#d5dce8',
-						600: '#a3b0c6',
+						900: '#fafafa',
+						800: '#f4f4f5',
+						700: '#e4e4e7',
+						600: '#a1a1aa',
 					},
-					text: '#0d1b33',
+					text: '#09090b',
 					'text-on-brand': '#ffffff',
-					'video-bg': '#e8ecf3',
+					'video-bg': '#f4f4f5',
 				},
 			}
 		: {
@@ -66,15 +66,15 @@ function meetingColors(
 				colors: {
 					brand,
 					background: {
-						1000: '#070d1f',
-						900: '#0d1731',
-						800: '#111d3d',
-						700: '#1f2c4e',
-						600: '#2f3f66',
+						1000: '#09090b',
+						900: '#111113',
+						800: '#1a1a1d',
+						700: '#27272a',
+						600: '#3f3f46',
 					},
-					text: '#e6eefc',
+					text: '#fafafa',
 					'text-on-brand': '#ffffff',
-					'video-bg': '#0d1731',
+					'video-bg': '#1a1a1d',
 				},
 			}
 }
@@ -284,7 +284,7 @@ export default function MeetingPage({
 	if (state.kind === 'ready' && ending) {
 		return (
 			<CallMessage themeButton={themeButton}>
-				<p className="wide text-xl font-bold">{ENDINGS[ending]}</p>
+				<p className="heading text-xl font-semibold">{ENDINGS[ending]}</p>
 				<div className="flex flex-wrap gap-2">
 					{ending !== 'kicked' && (
 						<button type="button" onClick={() => location.reload()} className={primaryButton}>

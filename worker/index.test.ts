@@ -2118,7 +2118,7 @@ describe('brand config and custom room backgrounds', () => {
 			brand: {
 				name: 'Core7 Meet',
 				logo: null,
-				accent: '#0a7cfe',
+				accent: '#3b82f6',
 				ink: null,
 				heading: 'sans',
 				parentName: null,
@@ -2165,7 +2165,7 @@ describe('brand config and custom room backgrounds', () => {
 		expect(await unsafe.json()).toMatchObject({
 			brand: {
 				logo: null,
-				accent: '#0a7cfe',
+				accent: '#3b82f6',
 				ink: null,
 				parentUrl: null,
 			},
@@ -2481,7 +2481,7 @@ describe('API token, Ed25519 host handoff, health, and export', () => {
 		expect(healthy.status).toBe(200)
 		expect(await healthy.json()).toEqual({
 			status: 'ok',
-			version: '0.1.0',
+			version: '0.2.0',
 			features: {
 				access: true,
 				recordings: true,

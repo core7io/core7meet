@@ -160,7 +160,7 @@ function FilePicker({
 	}
 	return (
 		<div className="mx-auto flex size-full max-w-md flex-col justify-center gap-3">
-			<p className="wide text-lg font-bold">Show the call</p>
+			<p className="heading text-lg font-semibold">Show the call</p>
 			<ul className="max-h-full space-y-1 overflow-y-auto">
 				{files.map((file) => (
 					<li key={file.id}>

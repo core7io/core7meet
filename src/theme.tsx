@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { MonitorIcon, MoonIcon, SunIcon } from './icons'
+import { iconButton } from './ui'
 
 /**
  * Light and dark themes. The page follows the system until someone picks one
@@ -28,7 +30,7 @@ function resolve(choice: Choice): Theme {
 
 function apply(theme: Theme) {
 	document.documentElement.dataset.theme = theme
-	const color = theme === 'dark' ? '#070d1f' : '#f3f5f9'
+	const color = theme === 'dark' ? '#09090b' : '#fafafa'
 	for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
 		meta.content = color
 	}
@@ -67,6 +69,11 @@ export function useTheme() {
 
 const NEXT: Record<Choice, Choice> = { system: 'light', light: 'dark', dark: 'system' }
 const LABEL: Record<Choice, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+const ICON: Record<Choice, typeof SunIcon> = {
+	system: MonitorIcon,
+	light: SunIcon,
+	dark: MoonIcon,
+}
 
 /** Cycles the theme: System, Light, Dark. */
 export function ThemeButton({
@@ -76,15 +83,16 @@ export function ThemeButton({
 	choice: Choice
 	onChoose: (choice: Choice) => void
 }) {
+	const Glyph = ICON[choice]
 	return (
 		<button
 			type="button"
-			title="Change theme"
+			title={`Theme: ${LABEL[choice]} (change)`}
+			aria-label={`Theme: ${LABEL[choice]}`}
 			onClick={() => onChoose(NEXT[choice])}
-			className="whitespace-nowrap rounded px-2 py-1 text-xs text-muted hover:bg-sunken hover:text-ink"
+			className={iconButton}
 		>
-			<span className="hidden sm:inline">Theme: </span>
-			{LABEL[choice]}
+			<Glyph />
 		</button>
 	)
 }

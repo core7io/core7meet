@@ -23,7 +23,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	brand: {
 		name: 'Core7 Meet',
 		logo: null,
-		accent: '#0a7cfe',
+		accent: '#3b82f6',
 		ink: null,
 		heading: 'sans',
 		parentName: null,
@@ -36,12 +36,13 @@ export const DEFAULT_CONFIG: AppConfig = {
 	},
 }
 
+/** Core7 Meet's accent, Signal Cobalt, with hand-tuned stops. */
 const CORE7_SCALE = {
-	300: '#8ec4ff',
-	400: '#59a3ff',
-	500: '#0a7cfe',
-	600: '#0064e0',
-	700: '#004fb5',
+	300: '#93c5fd',
+	400: '#60a5fa',
+	500: '#3b82f6',
+	600: '#2563eb',
+	700: '#1d4ed8',
 } as const
 
 declare global {
@@ -67,8 +68,8 @@ function mixHex(hex: string, target: string, ratio: number) {
 
 /** Standard Tailwind brand stops (`300` lightest .. `700` darkest). */
 export function brandScale(accent: string) {
-	const hex = /^#[0-9a-f]{6}$/i.test(accent) ? accent.toLowerCase() : '#0a7cfe'
-	if (hex === '#0a7cfe') return { ...CORE7_SCALE }
+	const hex = /^#[0-9a-f]{6}$/i.test(accent) ? accent.toLowerCase() : CORE7_SCALE[500]
+	if (hex === CORE7_SCALE[500]) return { ...CORE7_SCALE }
 	return {
 		300: mixHex(hex, '#ffffff', 0.54),
 		400: mixHex(hex, '#ffffff', 0.32),

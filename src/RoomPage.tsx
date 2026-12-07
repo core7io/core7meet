@@ -295,7 +295,7 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 					>
 						<header className="flex items-center justify-between gap-2 border-b border-line px-5 py-4">
 							<div>
-								<h2 className="wide text-base font-bold tracking-tight">Room settings</h2>
+								<h2 className="heading text-base font-semibold">Room settings</h2>
 								<p className="text-xs text-muted">{room.meeting.title}</p>
 							</div>
 							<button

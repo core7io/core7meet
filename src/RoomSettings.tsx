@@ -578,7 +578,7 @@ function ThemeCard({
 			<div className="relative h-14 w-full overflow-hidden bg-board">
 				{children}
 				{badge && (
-					<span className="absolute top-1.5 right-1.5 rounded-full bg-signal px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-board uppercase">
+					<span className="absolute top-1.5 right-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase ring-1 ring-white/20 backdrop-blur-sm">
 						{badge}
 					</span>
 				)}

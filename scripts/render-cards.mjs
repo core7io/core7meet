@@ -82,9 +82,9 @@ if (isDefaultCore7) {
 		src: url(data:font/woff2;base64,${w600}) format('woff2');
 	}
 </style>
-<body style="margin:0;width:1200px;height:630px;position:relative;overflow:hidden;display:grid;place-content:center;justify-items:center;background:#070d1f;font-family:'Chakra Petch',system-ui,sans-serif">
+<body style="margin:0;width:1200px;height:630px;position:relative;overflow:hidden;display:grid;place-content:center;justify-items:center;background:#09090b;font-family:'Chakra Petch',system-ui,sans-serif">
 	<img src="data:image/svg+xml;base64,${Buffer.from(constellationBg).toString('base64')}" style="position:absolute;inset:0;width:1200px;height:630px;object-fit:cover;opacity:0.65">
-	<div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 72% at center,rgba(7,13,31,0.78),rgba(7,13,31,0.34))"></div>
+	<div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 72% at center,rgba(9,9,11,0.78),rgba(9,9,11,0.34))"></div>
 	<div style="position:relative;display:grid;place-items:center;gap:22px;text-align:center">
 		${core7Badge}
 		<div style="display:flex;flex-direction:column;align-items:center;gap:10px">
@@ -92,19 +92,19 @@ if (isDefaultCore7) {
 				<span style="font-weight:600;color:#fafafa">core7</span>
 				<span style="font-weight:400;color:rgba(250,250,250,0.62)">meet</span>
 			</div>
-			<div style="font-family:system-ui,-apple-system,sans-serif;font-size:24px;font-weight:400;color:#9ca8bf;letter-spacing:0.01em">Own your core.</div>
+			<div style="font-size:26px;font-weight:400;color:#a1a1aa;letter-spacing:0.02em">Own your core.</div>
 		</div>
 	</div>
 </body>`)
 	await page.evaluate(() => document.fonts.ready)
 } else {
 	await page.setContent(`
-<body style="margin:0;width:1200px;height:630px;position:relative;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:26px;background:#070d1f;font-family:system-ui,-apple-system,sans-serif">
+<body style="margin:0;width:1200px;height:630px;position:relative;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:26px;background:#09090b;font-family:system-ui,-apple-system,sans-serif">
 	<img src="data:image/svg+xml;base64,${Buffer.from(constellationBg).toString('base64')}" style="position:absolute;inset:0;width:1200px;height:630px;object-fit:cover;opacity:0.65">
-	<div style="position:absolute;inset:0;background:radial-gradient(ellipse 68% 70% at center,rgba(7,13,31,0.72),rgba(7,13,31,0.28))"></div>
+	<div style="position:absolute;inset:0;background:radial-gradient(ellipse 68% 70% at center,rgba(9,9,11,0.72),rgba(9,9,11,0.28))"></div>
 	<div style="position:relative;display:grid;place-items:center;gap:24px;text-align:center">
 		${iconMarkup}
-		<div style="font-size:66px;font-weight:800;color:#e6eefc;letter-spacing:-0.025em;text-shadow:0 4px 24px rgba(0,0,0,0.6)">${escapeHtml(brandName)}</div>
+		<div style="font-size:66px;font-weight:800;color:#fafafa;letter-spacing:-0.025em;text-shadow:0 4px 24px rgba(0,0,0,0.6)">${escapeHtml(brandName)}</div>
 	</div>
 </body>`)
 }

@@ -89,7 +89,7 @@ app.get('/api/health', (c) => {
 	if (missing.length > 0) return c.json({ status: 'unconfigured', missing }, 503)
 	return c.json({
 		status: 'ok',
-		version: '0.1.0',
+		version: '0.2.0',
 		features: {
 			access: hasAccess(c.env),
 			recordings: hasRecordings(c.env),

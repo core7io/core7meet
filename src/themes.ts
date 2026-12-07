@@ -64,7 +64,14 @@ export type RoomTheme = {
 
 export const CUSTOM_THEME = 'custom'
 
-/** Deep navy, to sit over deep blue/cosmic room backgrounds. */
+/** Graphite, to sit under the monochrome Point Cloud. */
+const GRAPHITE: MeetingColors = {
+	background: { 1000: '#09090b', 900: '#111113', 800: '#1a1a1d', 700: '#27272a', 600: '#3f3f46' },
+	text: '#fafafa',
+	'video-bg': '#111113',
+}
+
+/** Deep navy, to sit over the Blueprint drafting sky. */
 const NAVY: MeetingColors = {
 	background: { 1000: '#070d1f', 900: '#0b1530', 800: '#111d3d', 700: '#1a2a52', 600: '#2a3d6b' },
 	text: '#e0f2fe',
@@ -98,7 +105,7 @@ export const ROOM_THEMES: RoomTheme[] = [
 		label: 'Point Cloud',
 		card: '/cards/constellation.png',
 		animated: true,
-		colors: NAVY,
+		colors: GRAPHITE,
 	},
 	{ id: 'blueprint', label: 'Blueprint', card: '/cards/blueprint.png', colors: NAVY },
 	{ id: 'topography', label: 'Topography', card: '/cards/topography.png', colors: SLATE },
@@ -109,7 +116,7 @@ export const ROOM_THEMES: RoomTheme[] = [
 export type AccentSwatch = { id: string; label: string; color: string }
 
 export const ROOM_ACCENT_SWATCHES: AccentSwatch[] = [
-	{ id: 'cobalt', label: 'Cobalt', color: '#0a7cfe' },
+	{ id: 'cobalt', label: 'Cobalt', color: '#3b82f6' },
 	{ id: 'emerald', label: 'Emerald', color: '#10b981' },
 	{ id: 'amber', label: 'Amber', color: '#f59e0b' },
 	{ id: 'coral', label: 'Coral', color: '#f43f5e' },

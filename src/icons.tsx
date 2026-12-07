@@ -121,3 +121,29 @@ export const CloseIcon = (p: Props) => (
 		<path d="M5 5l10 10M15 5L5 15" />
 	</Icon>
 )
+
+export const SunIcon = (p: Props) => (
+	<Icon {...p}>
+		<circle cx="10" cy="10" r="3.2" />
+		<path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M4.7 15.3l1.1-1.1M14.2 5.8l1.1-1.1" />
+	</Icon>
+)
+
+export const MoonIcon = (p: Props) => (
+	<Icon {...p}>
+		<path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" />
+	</Icon>
+)
+
+export const MonitorIcon = (p: Props) => (
+	<Icon {...p}>
+		<rect x="2.5" y="3.5" width="15" height="10" rx="1.5" />
+		<path d="M7.5 16.5h5M10 13.5v3" />
+	</Icon>
+)
+
+export const ArrowRightIcon = (p: Props) => (
+	<Icon {...p}>
+		<path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" />
+	</Icon>
+)

@@ -18,7 +18,7 @@ export function Section({
 	return (
 		<section className="space-y-4">
 			<div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-				<h2 className="wide text-lg font-bold tracking-tight">{title}</h2>
+				<h2 className="heading text-lg font-semibold">{title}</h2>
 				{actions}
 			</div>
 			{children}
@@ -30,19 +30,19 @@ const focus =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
 
 /** Classes for a low-emphasis text button. */
-export const quietButton = `inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted hover:bg-sunken hover:text-ink disabled:opacity-50 ${focus}`
+export const quietButton = `inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted transition-colors hover:bg-sunken hover:text-ink disabled:opacity-50 ${focus}`
 
-/** Classes for the one main action. */
-export const primaryButton = `inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 font-semibold text-white hover:bg-brand-600 disabled:opacity-60 ${focus}`
+/** Classes for the one main action: ink on paper, like the Core7 mark. */
+export const primaryButton = `inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 font-medium text-paper shadow-sm transition-colors hover:bg-ink/85 disabled:opacity-60 ${focus}`
 
 /** Classes for a bordered secondary button. */
-export const secondaryButton = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-medium hover:border-muted disabled:opacity-50 ${focus}`
+export const secondaryButton = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-medium shadow-xs transition-colors hover:bg-sunken disabled:opacity-50 ${focus}`
 
 /** Classes for a square button holding only an icon; give it an aria-label. */
-export const iconButton = `grid size-8 shrink-0 place-content-center rounded-md text-muted hover:bg-sunken hover:text-ink disabled:pointer-events-none disabled:opacity-30 ${focus}`
+export const iconButton = `grid size-8 shrink-0 place-content-center rounded-md text-muted transition-colors hover:bg-sunken hover:text-ink disabled:pointer-events-none disabled:opacity-30 ${focus}`
 
 /** Classes for a text input or select. */
-export const field = `rounded-lg border border-line bg-panel px-3 py-1.5 text-ink placeholder:text-muted/70 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25`
+export const field = `rounded-lg border border-line bg-panel px-3 py-1.5 text-ink shadow-xs placeholder:text-muted/70 focus:border-brand-500 focus:outline-none focus:ring-3 focus:ring-brand-500/20`
 
 /** Classes for a raised panel: forms and polls. */
-export const card = 'rounded-xl border border-line bg-panel p-4 sm:p-5'
+export const card = 'rounded-xl border border-line bg-panel p-4 shadow-xs sm:p-5'

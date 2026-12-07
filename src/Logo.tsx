@@ -12,7 +12,10 @@ const VAULT_SEGMENTS = [
 	['core7-s7', '41.78,55.60 54.69,42.69 50.31,38.31 39.21,49.40'],
 ] as const
 
-/** Octa-7 Vault vector mark with animated assembly and 7-segment loading states. */
+/**
+ * The Core7 mark: seven of an octagon's eight walls around a round core in the
+ * accent. It can assemble from its walls once, or pulse them while loading.
+ */
 export function Core7Mark({
 	mode = 'settled',
 	className = 'size-9 shrink-0',
@@ -42,7 +45,7 @@ export function Core7Mark({
 				strokeMiterlimit="4"
 				strokeLinecap="butt"
 			/>
-			<circle className="core7-core" cx="32" cy="32" r="8.5" fill="var(--brand)" />
+			<circle className="core7-core" cx="32" cy="32" r="8.5" fill="var(--brand-500)" />
 		</svg>
 	)
 }
@@ -54,14 +57,18 @@ export function Logo({ mode = 'settled' }: { mode?: LogoMode }) {
 			{brand.logo ? (
 				<>
 					<img src={brand.logo} alt="" width={40} height={40} className="size-10 rounded-lg" />
-					<span className="text-2xl font-bold tracking-tight">{brand.name}</span>
+					<span className="heading text-2xl font-semibold">{brand.name}</span>
 				</>
 			) : brand.name === 'Core7 Meet' ? (
 				<>
-					<Core7Mark mode={mode} className="size-9 shrink-0 text-ink" />
-					<span className="font-brand inline-flex items-baseline gap-1.5 text-[1.6rem] leading-none">
-						<span className="font-semibold tracking-[0.01em] text-ink">core7</span>
-						<span className="font-normal tracking-[0.01em] text-muted">meet</span>
+					<Core7Mark mode={mode} className="size-8 shrink-0 text-ink" />
+					<span className="sr-only">Core7 Meet</span>
+					<span
+						aria-hidden="true"
+						className="font-brand inline-flex items-baseline gap-1.5 text-[1.45rem] leading-none"
+					>
+						<span className="font-semibold text-ink">core7</span>
+						<span className="font-normal text-muted">meet</span>
 					</span>
 				</>
 			) : (
@@ -74,7 +81,7 @@ export function Logo({ mode = 'settled' }: { mode?: LogoMode }) {
 							<path d="M4 7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7Zm14.5 2.4 3.5-2.1v9.4l-3.5-2.1V9.4Z" />
 						</svg>
 					</span>
-					<span className="text-2xl font-bold tracking-tight">{brand.name}</span>
+					<span className="heading text-2xl font-semibold">{brand.name}</span>
 				</>
 			)}
 		</div>

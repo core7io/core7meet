@@ -117,7 +117,7 @@ export function brandOf(
 	return {
 		name: cleanBrandText(env.BRAND_NAME, 80) || 'Core7 Meet',
 		logo: safeAssetUrl(env.BRAND_LOGO_URL),
-		accent: normalizeHexColor(env.BRAND_ACCENT) ?? '#0a7cfe',
+		accent: normalizeHexColor(env.BRAND_ACCENT) ?? '#3b82f6',
 		ink: normalizeHexColor(env.BRAND_INK),
 		heading: env.BRAND_HEADING?.trim().toLowerCase() === 'serif' ? 'serif' : 'sans',
 		parentName: cleanBrandText(env.BRAND_PARENT_NAME, 80) || null,

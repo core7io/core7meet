@@ -174,7 +174,7 @@ function PollCard({
 	return (
 		<form onSubmit={submit} className={`${card} space-y-4 ${poll.closed ? 'opacity-80' : ''}`}>
 			<div className="flex flex-wrap items-baseline justify-between gap-2">
-				<h3 className="wide text-lg font-bold">{poll.question}</h3>
+				<h3 className="heading text-lg font-semibold">{poll.question}</h3>
 				<span className="text-sm text-muted">
 					{poll.closed
 						? 'Closed'
@@ -207,7 +207,7 @@ function PollCard({
 								</span>
 							</span>
 							<span
-								className={`wide relative grid h-7 min-w-7 place-content-center rounded-full px-2 text-base font-bold tabular-nums ${top ? 'bg-signal text-board' : ''}`}
+								className={`heading relative grid h-7 min-w-7 place-content-center rounded-full px-2 text-base font-semibold tabular-nums ${top ? 'bg-ink text-paper' : ''}`}
 								title={top ? 'Most picked' : undefined}
 							>
 								{count}

@@ -1,6 +1,6 @@
 {
 	"name": "core7meet",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Simple video meeting rooms with agendas, schedules, polls, files, recordings, and device-rendered presentations on Cloudflare Workers and RealtimeKit.",
 	"private": true,
 	"license": "Apache-2.0",
@@ -47,8 +47,8 @@
 		"@cloudflare/realtimekit-react": "^2.0.4",
 		"@cloudflare/realtimekit-react-ui": "^2.0.3",
 		"@cloudflare/realtimekit-ui": "^2.0.3",
-		"@fontsource-variable/archivo": "5.3.0",
-		"@fontsource/chakra-petch": "^5.3.1",
+		"@fontsource-variable/geist": "5.3.1",
+		"@fontsource/chakra-petch": "5.3.1",
 		"hono": "^4.13.16",
 		"jose": "^6.2.15",
 		"pdfjs-dist": "6.4.299",
