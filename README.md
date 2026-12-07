@@ -1,6 +1,8 @@
+<img src="public/core7-icon.svg" alt="" width="64" height="64">
+
 # Core7 Meet
 
-Simple video meeting rooms with agendas, schedules, polls, files, recordings, and crisp device-rendered presentations — running on a single Cloudflare Worker and [Cloudflare RealtimeKit](https://developers.cloudflare.com/realtime/realtimekit/).
+**Own your core.** Simple video meeting rooms with agendas, schedules, polls, files, recordings, and crisp device-rendered presentations — running on a single Cloudflare Worker and [Cloudflare RealtimeKit](https://developers.cloudflare.com/realtime/realtimekit/).
 
 Built by [Idea7](https://idea7.cc) for [Core7](https://core7.io).
 
@@ -8,11 +10,12 @@ Built by [Idea7](https://idea7.cc) for [Core7](https://core7.io).
 
 ## What makes it different
 
-- **Interactive point-cloud front door:** Guests can paste a team link or enter a room name directly from `/` over a cursor-reactive 3D point cloud, while signed-in owners land straight in their meeting dashboard.
+- **A calm, interactive front door:** Guests paste a team link or room name at `/` over a monochrome 3D point cloud that lights up in the accent color around the cursor. Signed-in owners land straight in their meeting dashboard.
 - **Zero-account guest links kept out of logs:** Every room has a standing link (`/<name>#<code>`). The secret fragment stays client-side so it never reaches server logs or link previews, while the page itself lets guests open the room, answer polls, download `.ics` calendar invites, view shared resources, and join directly.
 - **Tailored per room:** Pick from five curated themes (including the live `Point Cloud`, `Blueprint`, `Topography`, `Aurora`, and `Warm Studio`), upload a private R2 room background, choose a room accent color, toggle sections (`Agenda`, `Schedule`, `Polls`, `Resources`, `Recordings`) or apply purpose presets (`Team room`, `Client call`, `Workshop`, `Quick call`), and configure join-muted / camera-off call defaults.
 - **Crisp slide & video presenting on mobile links:** Instead of burning cellular bandwidth screen-sharing a PDF or video, the host picks any PDF, image, or video from the room's files and every participant's browser renders it locally in sync (via `pdf.js` and R2 range requests).
 - **Single-Worker footprint & zero-fork customization:** One Cloudflare Worker serves the React app, manages rooms in SQLite-backed Durable Objects, stores files and optional recordings in R2, and issues RealtimeKit join tokens — with runtime `BRAND_*` variables, Bearer `API_TOKEN`, Ed25519 host handoff (`c7m1`), `/api/health`, and `/api/export`.
+- **Core7 design out of the box:** A monochrome light and dark interface set in Geist, with the animated Octa-7 mark and Core7 Meet's cobalt accent (`#3b82f6`). Set your own name, logo, accent and heading style with `BRAND_*` variables; see [Customization](docs/CUSTOMIZATION.md).
 
 | Room board & agenda                                                                         | Live per-room customization                                                                                  |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -78,10 +81,10 @@ See [Self-hosting](docs/SELF_HOSTING.md) for the complete deployment guide, priv
 
 | Path                     | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/`                   | React 19 + Tailwind 4 client app: interactive landing page (`LandingPage`, `PointCloud`), owner dashboard (`HomePage`), room page (`RoomPage`, `room/`, `RoomSettings`), call wrapper (`MeetingPage`), synced presenting (`present/`), handoff/sign-in, and recording player                                                                                                                                                   |
+| `src/`                   | React 19 + Tailwind 4 client app: theme tokens (`styles.css`), animated Octa-7 mark (`Logo`), interactive landing page (`LandingPage`, `PointCloud`), owner dashboard (`HomePage`), room page (`RoomPage`, `room/`, `RoomSettings`), call wrapper (`MeetingPage`), synced presenting (`present/`), handoff/sign-in, and recording player                                                                                       |
 | `worker/`                | Hono Worker: API (`index.ts`, `room-api.ts`, `owner-api.ts`), config & brand (`config.ts`), curated SVG themes (`themes.ts`, `themes/`), Durable Objects (`rooms.ts`, `directory.ts`, `owner.ts`), auth & handoff (`tokens.ts`, `totp.ts`, `access.ts`, `handoff.ts`), R2 storage (`files.ts`, `recordings.ts`, `objects.ts`), RealtimeKit client (`realtimekit.ts`), HTML metadata injection (`preview.ts`), and Vitest tests |
 | `realtimekit/`           | Host and guest RealtimeKit preset templates (`host.json`, `guest.json`)                                                                                                                                                                                                                                                                                                                                                        |
-| `scripts/`               | `setup.mjs` (idempotent Cloudflare provisioning), `render-cards.mjs` (Open Graph preview PNG generator), `smoke-call.mjs` (two-browser headless WebRTC + presenting check)                                                                                                                                                                                                                                                     |
+| `scripts/`               | `setup.mjs` (idempotent Cloudflare provisioning), `render-icons.mjs` (Core7 favicons and app icons), `render-cards.mjs` (Open Graph preview PNG generator), `smoke-call.mjs` (two-browser headless WebRTC + presenting check)                                                                                                                                                                                                  |
 | `wrangler.example.jsonc` | Production deployment configuration template                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Verification
@@ -94,4 +97,4 @@ pnpm smoke <team-link> [owner-session-file]   # Live two-browser headless WebRTC
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
-Built by [Idea7](https://idea7.cc) for [Core7](https://core7.io). Licensed under [Apache-2.0](LICENSE).
+Built by [Idea7](https://idea7.cc) for [Core7](https://core7.io). Own your core. Licensed under [Apache-2.0](LICENSE).
