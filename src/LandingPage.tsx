@@ -174,7 +174,7 @@ export function LandingPage({
 
 					<form
 						onSubmit={openRoomTarget}
-						className="mt-8 max-w-xl rounded-2xl border border-line bg-panel/75 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.18)] backdrop-blur-xl"
+						className="mt-8 max-w-xl rounded-2xl border border-line bg-panel/75 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.18)] backdrop-blur-xl transition-shadow has-[input:focus-visible]:border-brand-500 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-brand-500/20"
 					>
 						<label htmlFor="room-target" className="sr-only">
 							Team link or room name
