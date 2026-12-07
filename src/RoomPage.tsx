@@ -125,7 +125,7 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 					{themeButton}
 				</header>
 				<main className="mx-auto w-full max-w-md flex-1 space-y-6 px-4 pt-8">
-					<Logo />
+					<Logo mode={state.kind === 'loading' ? 'loading' : 'settled'} />
 					{state.kind === 'loading' && <p className="text-sm text-muted">Opening the room…</p>}
 					{state.kind === 'needs-link' && (
 						<>

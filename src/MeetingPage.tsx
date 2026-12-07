@@ -387,7 +387,7 @@ export default function MeetingPage({
 	}
 
 	return (
-		<CallMessage themeButton={themeButton}>
+		<CallMessage themeButton={themeButton} loading={state.kind === 'loading'}>
 			{state.kind === 'loading' && <p className="text-sm text-muted">Getting the meeting ready…</p>}
 			{state.kind === 'needs-invite' && (
 				<>

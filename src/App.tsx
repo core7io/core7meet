@@ -47,7 +47,7 @@ export function App() {
 		return (
 			<Suspense
 				fallback={
-					<CallMessage themeButton={themeButton}>
+					<CallMessage themeButton={themeButton} loading>
 						<p className="text-sm text-muted">Getting the meeting ready…</p>
 					</CallMessage>
 				}

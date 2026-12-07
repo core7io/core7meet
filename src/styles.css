@@ -2,6 +2,9 @@
 /* Archivo, with its width axis: wide and heavy for the board and headings,
  * normal width for reading. Served from this site, not a font service. */
 @import "@fontsource-variable/archivo/wdth.css";
+/* Chakra Petch for the Core7 brand wordmark, self-hosted alongside Archivo. */
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/600.css";
 /* Styles for the Markdown in room descriptions (`prose`). */
 @plugin "@tailwindcss/typography";
 
@@ -50,6 +53,7 @@
 
 @theme inline {
 	--font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-brand: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
 	--color-paper: var(--paper);
 	--color-panel: var(--panel);
 	--color-sunken: var(--sunken);
@@ -137,9 +141,188 @@ body {
 .live-dot {
 	animation: live-pulse 1.8s ease-out infinite;
 }
+
+/* Octa-7 Vault mark states: settled (default), one-shot assemble, and loading pulse. */
+.core7-segs {
+	opacity: 0;
+}
+.core7-unified {
+	opacity: 1;
+}
+.core7-seg,
+.core7-core {
+	transform-box: view-box;
+	transform-origin: 32px 32px;
+}
+
+.core7-mark[data-mode="assemble"] .core7-segs {
+	animation: core7-segs-once 1.52s linear both;
+}
+.core7-mark[data-mode="assemble"] .core7-unified {
+	animation: core7-unified-once 1.52s linear both;
+}
+.core7-mark[data-mode="assemble"] .core7-seg {
+	animation: core7-seg-once 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.core7-mark[data-mode="assemble"] .core7-s1 {
+	--tx: 4px;
+	--ty: -4px;
+	animation-delay: 0s;
+}
+.core7-mark[data-mode="assemble"] .core7-s2 {
+	--tx: 0px;
+	--ty: -5.6px;
+	animation-delay: 0.055s;
+}
+.core7-mark[data-mode="assemble"] .core7-s3 {
+	--tx: -4px;
+	--ty: -4px;
+	animation-delay: 0.11s;
+}
+.core7-mark[data-mode="assemble"] .core7-s4 {
+	--tx: -5.6px;
+	--ty: 0px;
+	animation-delay: 0.165s;
+}
+.core7-mark[data-mode="assemble"] .core7-s5 {
+	--tx: -4px;
+	--ty: 4px;
+	animation-delay: 0.22s;
+}
+.core7-mark[data-mode="assemble"] .core7-s6 {
+	--tx: 0px;
+	--ty: 5.6px;
+	animation-delay: 0.275s;
+}
+.core7-mark[data-mode="assemble"] .core7-s7 {
+	--tx: 4px;
+	--ty: 4px;
+	animation-delay: 0.33s;
+}
+.core7-mark[data-mode="assemble"] .core7-core {
+	animation: core7-core-once 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.core7-mark[data-mode="loading"] .core7-segs {
+	opacity: 1;
+}
+.core7-mark[data-mode="loading"] .core7-unified {
+	opacity: 0;
+}
+.core7-mark[data-mode="loading"] .core7-seg {
+	animation: core7-seg-pulse 1.54s ease-in-out infinite;
+}
+.core7-mark[data-mode="loading"] .core7-s1 {
+	transform: translate(2.6px, -2.6px);
+	animation-delay: 0s;
+}
+.core7-mark[data-mode="loading"] .core7-s2 {
+	transform: translate(0px, -3.7px);
+	animation-delay: 0.16s;
+}
+.core7-mark[data-mode="loading"] .core7-s3 {
+	transform: translate(-2.6px, -2.6px);
+	animation-delay: 0.32s;
+}
+.core7-mark[data-mode="loading"] .core7-s4 {
+	transform: translate(-3.7px, 0px);
+	animation-delay: 0.48s;
+}
+.core7-mark[data-mode="loading"] .core7-s5 {
+	transform: translate(-2.6px, 2.6px);
+	animation-delay: 0.64s;
+}
+.core7-mark[data-mode="loading"] .core7-s6 {
+	transform: translate(0px, 3.7px);
+	animation-delay: 0.8s;
+}
+.core7-mark[data-mode="loading"] .core7-s7 {
+	transform: translate(2.6px, 2.6px);
+	animation-delay: 0.96s;
+}
+.core7-mark[data-mode="loading"] .core7-core {
+	animation: core7-core-breathe 1.54s ease-in-out infinite;
+}
+
+@keyframes core7-seg-once {
+	0% {
+		transform: translate(var(--tx), var(--ty));
+		opacity: 0.18;
+	}
+	100% {
+		transform: translate(0, 0);
+		opacity: 1;
+	}
+}
+@keyframes core7-segs-once {
+	0%,
+	96% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+@keyframes core7-unified-once {
+	0%,
+	96% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+@keyframes core7-core-once {
+	0% {
+		transform: scale(0.55);
+		opacity: 0;
+	}
+	75% {
+		transform: scale(1.07);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+@keyframes core7-seg-pulse {
+	0%,
+	100% {
+		opacity: 0.26;
+	}
+	28% {
+		opacity: 1;
+	}
+	58% {
+		opacity: 0.26;
+	}
+}
+@keyframes core7-core-breathe {
+	0%,
+	100% {
+		transform: scale(0.92);
+		opacity: 0.72;
+	}
+	50% {
+		transform: scale(1.04);
+		opacity: 1;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.live-dot {
+	.live-dot,
+	.core7-mark[data-mode] .core7-segs,
+	.core7-mark[data-mode] .core7-unified,
+	.core7-mark[data-mode] .core7-seg,
+	.core7-mark[data-mode] .core7-core {
 		animation: none;
+	}
+	.core7-mark[data-mode] .core7-segs {
+		opacity: 0;
+	}
+	.core7-mark[data-mode] .core7-unified {
+		opacity: 1;
 	}
 }
 

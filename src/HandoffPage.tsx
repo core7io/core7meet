@@ -36,7 +36,7 @@ export function HandoffPage({ themeButton }: { themeButton: ReactNode }) {
 		<div className="flex min-h-full flex-col">
 			<header className="flex justify-end p-3">{themeButton}</header>
 			<main className="mx-auto w-full max-w-sm flex-1 space-y-6 px-4 pt-8">
-				<Logo />
+				<Logo mode={!failed ? 'loading' : 'settled'} />
 				{failed ? (
 					<>
 						<Notice>This sign-in link is invalid or has expired.</Notice>

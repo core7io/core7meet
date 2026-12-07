@@ -80,7 +80,7 @@ export function HomePage({ themeButton }: { themeButton: ReactNode }) {
 				</div>
 			</header>
 			<main className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 pb-12">
-				<Logo />
+				<Logo mode={meetings === null && !error ? 'loading' : 'settled'} />
 				{error && <Notice>{error}</Notice>}
 				{meetings === null && !error && <p className="text-sm text-muted">Loading…</p>}
 				{meetings && (

@@ -70,7 +70,10 @@ function transformHtml(env: Env, response: Response, title?: string, extraHead =
 	if (config.brand.logo) {
 		const logo = config.brand.logo
 		rewriter.on('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]', {
-			element: (el) => void el.setAttribute('href', logo),
+			element: (el) => {
+				el.setAttribute('href', logo)
+				el.removeAttribute('type')
+			},
 		})
 	}
 	const page = rewriter.transform(response)

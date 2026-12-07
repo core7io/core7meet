@@ -107,7 +107,7 @@ export function LandingPage({
 
 			<header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 text-sm sm:px-6">
 				<div className="flex min-w-0 items-center gap-3">
-					<Logo />
+					<Logo mode="assemble" />
 					{brand.parentUrl && parent && (
 						<a href={brand.parentUrl} className={`${quietButton} hidden sm:inline-flex`}>
 							← {parent}
@@ -129,7 +129,9 @@ export function LandingPage({
 				<section className="max-w-2xl space-y-6">
 					<div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur-md">
 						<span className="live-dot size-2 rounded-full bg-signal" aria-hidden="true" />
-						<span>{isDefaultBrand ? 'Open-source on Cloudflare' : 'Private video rooms'}</span>
+						<span>
+							{isDefaultBrand ? 'Own your core · Open-source on Cloudflare' : 'Private video rooms'}
+						</span>
 					</div>
 
 					<h1 className="widest text-balance text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-6xl">
@@ -194,13 +196,13 @@ export function LandingPage({
 				{isDefaultBrand && !brand.parentUrl ? (
 					<>
 						<span>
-							Built by{' '}
+							Own your core · Built by{' '}
 							<a href="https://idea7.cc" className="underline hover:text-ink">
 								Idea7
 							</a>{' '}
 							for{' '}
 							<a href="https://core7.io" className="underline hover:text-ink">
-								Core7
+								core7.io
 							</a>
 						</span>
 						<a href="https://github.com/core7io/core7meet" className="underline hover:text-ink">
