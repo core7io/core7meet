@@ -26,12 +26,12 @@ function useNow() {
 }
 
 const boardButton =
-	'inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-4 py-2.5 font-semibold text-white backdrop-blur-sm hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal'
+	'inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2.5 font-medium text-white backdrop-blur-md transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /**
  * The top of a room page: the room's name and its next meeting, set large, and
- * the way into the call. Navy in light and dark alike, with the room's theme
- * art behind it, or a field grid when it has none.
+ * the way into the call. Graphite in light and dark alike, with the room's
+ * theme art behind it, or a field grid lit by the accent when it has none.
  */
 export function Board({ room, owner }: { room: Room; owner: boolean }) {
 	const now = useNow()
@@ -48,13 +48,13 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 	return (
 		<section
 			aria-label="Next meeting"
-			className={`relative isolate overflow-hidden rounded-2xl bg-board text-white shadow-[0_1px_0_rgb(255_255_255/0.06)_inset] ${
+			className={`relative isolate overflow-hidden rounded-2xl bg-board text-white shadow-[0_1px_0_rgb(255_255_255/0.07)_inset,0_24px_48px_-24px_rgb(0_0_0/0.45)] ring-1 ring-black/5 dark:ring-white/[0.06] ${
 				hasBackground && !animated ? 'bg-cover bg-center' : animated ? '' : 'board-grid'
 			}`}
 			style={
 				hasBackground && !animated && room.theme
 					? {
-							backgroundImage: `radial-gradient(ellipse 50% 60% at center, rgb(5 10 24 / 0.8), rgb(5 10 24 / 0.25)), url(${backgroundSrc(room.meeting.id, room.theme, room.backgroundRev)})`,
+							backgroundImage: `radial-gradient(ellipse 50% 60% at center, rgb(9 9 11 / 0.78), rgb(9 9 11 / 0.25)), url(${backgroundSrc(room.meeting.id, room.theme, room.backgroundRev)})`,
 						}
 					: undefined
 			}
@@ -64,7 +64,7 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 					<PointCloud variant="constellation" accent={settings.accent} />
 					<div
 						aria-hidden="true"
-						className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_center,rgb(5_10_24/0.42),rgb(5_10_24/0.08))]"
+						className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_center,rgb(9_9_11/0.55),rgb(9_9_11/0.1))]"
 					/>
 				</div>
 			)}
@@ -72,12 +72,12 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 				className={`flex min-h-80 flex-col justify-between gap-10 px-6 py-8 sm:min-h-96 sm:px-10 sm:py-10 ${align} ${centered ? '[text-shadow:0_1px_3px_rgb(0_0_0/0.6)]' : ''}`}
 			>
 				<div>
-					<h1 className="widest max-w-3xl text-balance text-3xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
+					<h1 className="display max-w-3xl text-balance text-3xl leading-[1.05] font-semibold sm:text-5xl">
 						{room.meeting.title}
 					</h1>
 					{settings.subtitle && (
 						<p
-							className={`mt-2.5 max-w-2xl text-sm font-medium text-white/80 sm:text-base ${
+							className={`mt-3 max-w-2xl text-sm text-white/70 sm:text-base ${
 								centered ? 'mx-auto' : ''
 							}`}
 						>
@@ -89,38 +89,38 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 				<div className={`flex flex-col gap-3 ${align}`}>
 					{next && start ? (
 						<>
-							<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-white/80">
+							<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/65">
 								{live ? (
-									<span className="inline-flex items-center gap-2 rounded-full bg-signal px-3 py-1 font-bold text-board">
-										<span className="live-dot size-2 rounded-full bg-board" />
+									<span className="inline-flex items-center gap-2 rounded-full border border-signal/40 bg-signal/15 px-2.5 py-0.5 font-medium text-signal">
+										<span className="live-dot size-1.5 rounded-full bg-current" />
 										Live now
 									</span>
 								) : (
 									<span>Next meeting</span>
 								)}
-								<span className="text-signal">
+								<span className="font-medium text-white">
 									{live ? `Started ${fromNow(start, now)}` : fromNow(start, now)}
 								</span>
 								{next.title !== room.meeting.title && <span>{next.title}</span>}
 							</p>
-							<p className="wide text-4xl leading-none font-extrabold tracking-tight tabular-nums sm:text-6xl">
+							<p className="display text-4xl leading-none font-medium tabular-nums sm:text-6xl">
 								{live ? (
 									<>Until {formatTime(endOf(next.start, next.minutes))}</>
 								) : (
 									<>
 										{formatWeekday(start)}
-										<span className="block text-white/85 sm:inline sm:pl-4">
+										<span className="block text-white/55 sm:inline sm:pl-4">
 											{formatTime(start)}
 										</span>
 									</>
 								)}
 							</p>
-							<p className="text-base text-white/75 tabular-nums">
+							<p className="text-sm text-white/60 tabular-nums sm:text-base">
 								{formatMonthDay(start)}, {formatTimes(next.start, next.minutes)} {zoneName(start)}
 							</p>
 						</>
 					) : (
-						<p className="wide text-2xl font-bold text-white/85 sm:text-3xl">
+						<p className="heading text-2xl font-medium text-white/80 sm:text-3xl">
 							No meeting scheduled yet
 						</p>
 					)}
@@ -128,8 +128,9 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 					<div className={`mt-3 flex flex-wrap gap-2 ${centered ? 'justify-center' : ''}`}>
 						<a
 							href={`/m/${room.meeting.id}`}
-							className="inline-flex items-center gap-2 rounded-lg bg-signal px-6 py-2.5 text-lg font-bold text-board shadow-[0_6px_20px_-6px_rgb(255_194_26/0.6)] hover:bg-[#ffd04d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+							className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-2.5 font-semibold text-zinc-950 [text-shadow:none] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 						>
+							<span className="size-2 rounded-full bg-brand-500" aria-hidden="true" />
 							Join call
 						</a>
 						{next && (

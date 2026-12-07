@@ -10,9 +10,9 @@ The variable names and semantics align with `core7web`'s site look configuration
 | ------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `BRAND_NAME`        | `Core7 Meet` | App title, `<title>`, `og:site_name`, TOTP issuer, and `.ics` calendar `PRODID` (up to 80 chars).                             |
 | `BRAND_LOGO_URL`    | `null`       | Root-relative (`/logo.png`) or `https://` logo URL shown in the header, favicons, and RealtimeKit presets (via `pnpm setup`). |
-| `BRAND_ACCENT`      | `#0a7cfe`    | 6-digit hex color (`#rrggbb` or `rrggbb`). Derives the full 300–700 button/focus/RealtimeKit palette automatically.           |
+| `BRAND_ACCENT`      | `#3b82f6`    | 6-digit hex color (`#rrggbb` or `rrggbb`). Derives the full 300–700 button/focus/RealtimeKit palette automatically.           |
 | `BRAND_INK`         | `#0d1b33`    | 6-digit hex color for primary text in light mode. Dark mode retains high-contrast light text automatically.                   |
-| `BRAND_HEADING`     | `sans`       | Heading typeface style: `sans` (Archivo Variable) or `serif`.                                                                 |
+| `BRAND_HEADING`     | `sans`       | Heading typeface style: `sans` (Geist) or `serif`.                                                                            |
 | `BRAND_PARENT_NAME` | `null`       | Label for the back link in headers when `BRAND_PARENT_URL` is set (defaults to the URL's hostname).                           |
 | `BRAND_PARENT_URL`  | `null`       | Optional `http://` or `https://` link back to your main website.                                                              |
 

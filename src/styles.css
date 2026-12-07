@@ -1,7 +1,9 @@
 @import "tailwindcss";
-/* Archivo, with its width axis: wide and heavy for the board and headings,
- * normal width for reading. Served from this site, not a font service. */
-@import "@fontsource-variable/archivo/wdth.css";
+/* Geist for the interface and headings; Chakra Petch for the core7 wordmark
+ * and small brand labels. Both are served from this site, not a font service. */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/600.css";
 /* Styles for the Markdown in room descriptions (`prose`). */
 @plugin "@tailwindcss/typography";
 
@@ -9,47 +11,49 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * The app's colors, as named roles that change with the theme:
- * paper (the page), panel (raised surfaces), ink and muted (text), line
- * (rules and borders), brand (for actions, defaulting to Core7 blue) and
- * signal (safety yellow, kept for what's next or live). The board is the navy
- * the room themes use, in light and dark alike.
+ * The app's colors, as named roles that change with the theme. Core7 is
+ * monochrome: paper (the page), panel (raised surfaces), sunken, ink and
+ * muted (text) and line (hairlines) are neutral greys, and the main action is
+ * ink on paper. Brand is the accent (Core7 Meet's cobalt by default, or the
+ * room's), kept for focus, selection, links and the mark's core. Signal
+ * (amber) marks what's live. The board is graphite in light and dark alike.
  */
 :root {
-	--paper: #f3f5f9;
+	--paper: #fafafa;
 	--panel: #ffffff;
-	--sunken: #e8ecf3;
-	--ink: var(--ink-override, #0d1b33);
-	--muted: #56657e;
-	--line: #d5dce8;
-	--brand-300: #8ec4ff;
-	--brand-400: #59a3ff;
-	--brand-500: #0a7cfe;
-	--brand-600: #0064e0;
-	--brand-700: #004fb5;
+	--sunken: #f4f4f5;
+	--ink: var(--ink-override, #09090b);
+	--muted: #63636c;
+	--line: #e4e4e7;
+	--brand-300: #93c5fd;
+	--brand-400: #60a5fa;
+	--brand-500: #3b82f6;
+	--brand-600: #2563eb;
+	--brand-700: #1d4ed8;
 	--brand: var(--brand-500);
 	--brand-ink: var(--brand-600);
-	--signal: #ffc21a;
-	--board: #0a1430;
-	--board-line: #1f3263;
+	--signal: #fbbf24;
+	--board: #0c0c0f;
+	--board-line: #27272a;
 	--font-heading: var(--font-sans);
 }
 
 [data-theme="dark"] {
-	--paper: #070d1f;
-	--panel: #0d1731;
-	--sunken: #111d3d;
-	--ink: #e6eefc;
-	--muted: #8d9cb8;
-	--line: #1f2c4e;
+	--paper: #09090b;
+	--panel: #111113;
+	--sunken: #1a1a1d;
+	--ink: #fafafa;
+	--muted: #a1a1aa;
+	--line: #26262b;
 	--brand: var(--brand-400);
 	--brand-ink: var(--brand-300);
-	--board: #0b1530;
-	--board-line: #23386b;
+	--board: #0e0e11;
+	--board-line: #2a2a30;
 }
 
 @theme inline {
-	--font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-brand: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
 	--color-paper: var(--paper);
 	--color-panel: var(--panel);
 	--color-sunken: var(--sunken);
@@ -67,14 +71,15 @@
 	--color-brand-700: var(--brand-700);
 }
 
-/* Wide letterforms for headings and the board. */
-@utility wide {
+/* Headings in the heading face (Geist, or the brand's serif), drawn tight. */
+@utility heading {
 	font-family: var(--font-heading);
-	font-stretch: 118%;
+	letter-spacing: -0.02em;
 }
-@utility widest {
+/* Large display type: the landing headline and the board. */
+@utility display {
 	font-family: var(--font-heading);
-	font-stretch: 125%;
+	letter-spacing: -0.045em;
 }
 
 html,
@@ -88,7 +93,11 @@ body {
 	font-feature-settings: "tnum" 0;
 }
 
-/* Room descriptions in the app's colors, with wide headings. */
+::selection {
+	background: color-mix(in srgb, var(--brand-500) 28%, transparent);
+}
+
+/* Room descriptions in the app's colors and heading face. */
 .prose-room {
 	--tw-prose-body: var(--ink);
 	--tw-prose-headings: var(--ink);
@@ -106,16 +115,20 @@ body {
 }
 .prose-room :where(h1, h2, h3) {
 	font-family: var(--font-heading);
-	font-stretch: 118%;
-	letter-spacing: -0.01em;
+	font-weight: 600;
+	letter-spacing: -0.02em;
 }
 
-/* The board's faint field grid, behind rooms without a theme. */
+/* The board's faint field grid, behind rooms without a theme, lit by the accent. */
 .board-grid {
 	background-image:
-		linear-gradient(to right, rgb(96 165 250 / 0.09) 1px, transparent 1px),
-		linear-gradient(to bottom, rgb(96 165 250 / 0.09) 1px, transparent 1px),
-		radial-gradient(ellipse 70% 90% at 85% 0%, rgb(10 124 254 / 0.28), transparent 70%);
+		linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+		linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+		radial-gradient(
+			ellipse 70% 90% at 85% 0%,
+			color-mix(in srgb, var(--brand-500) 24%, transparent),
+			transparent 70%
+		);
 	background-size:
 		32px 32px,
 		32px 32px,
@@ -125,21 +138,200 @@ body {
 /* The one moving thing: a live meeting's dot. */
 @keyframes live-pulse {
 	0% {
-		box-shadow: 0 0 0 0 rgb(255 194 26 / 0.7);
+		box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent);
 	}
 	70% {
-		box-shadow: 0 0 0 10px rgb(255 194 26 / 0);
+		box-shadow: 0 0 0 8px transparent;
 	}
 	100% {
-		box-shadow: 0 0 0 0 rgb(255 194 26 / 0);
+		box-shadow: 0 0 0 0 transparent;
 	}
 }
 .live-dot {
 	animation: live-pulse 1.8s ease-out infinite;
 }
+
+/* Octa-7 mark states: settled (default), one-shot assemble, and loading pulse. */
+.core7-segs {
+	opacity: 0;
+}
+.core7-unified {
+	opacity: 1;
+}
+.core7-seg,
+.core7-core {
+	transform-box: view-box;
+	transform-origin: 32px 32px;
+}
+
+.core7-mark[data-mode="assemble"] .core7-segs {
+	animation: core7-segs-once 1.52s linear both;
+}
+.core7-mark[data-mode="assemble"] .core7-unified {
+	animation: core7-unified-once 1.52s linear both;
+}
+.core7-mark[data-mode="assemble"] .core7-seg {
+	animation: core7-seg-once 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.core7-mark[data-mode="assemble"] .core7-s1 {
+	--tx: 4px;
+	--ty: -4px;
+	animation-delay: 0s;
+}
+.core7-mark[data-mode="assemble"] .core7-s2 {
+	--tx: 0px;
+	--ty: -5.6px;
+	animation-delay: 0.055s;
+}
+.core7-mark[data-mode="assemble"] .core7-s3 {
+	--tx: -4px;
+	--ty: -4px;
+	animation-delay: 0.11s;
+}
+.core7-mark[data-mode="assemble"] .core7-s4 {
+	--tx: -5.6px;
+	--ty: 0px;
+	animation-delay: 0.165s;
+}
+.core7-mark[data-mode="assemble"] .core7-s5 {
+	--tx: -4px;
+	--ty: 4px;
+	animation-delay: 0.22s;
+}
+.core7-mark[data-mode="assemble"] .core7-s6 {
+	--tx: 0px;
+	--ty: 5.6px;
+	animation-delay: 0.275s;
+}
+.core7-mark[data-mode="assemble"] .core7-s7 {
+	--tx: 4px;
+	--ty: 4px;
+	animation-delay: 0.33s;
+}
+.core7-mark[data-mode="assemble"] .core7-core {
+	animation: core7-core-once 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.core7-mark[data-mode="loading"] .core7-segs {
+	opacity: 1;
+}
+.core7-mark[data-mode="loading"] .core7-unified {
+	opacity: 0;
+}
+.core7-mark[data-mode="loading"] .core7-seg {
+	animation: core7-seg-pulse 1.54s ease-in-out infinite;
+}
+.core7-mark[data-mode="loading"] .core7-s1 {
+	transform: translate(2.6px, -2.6px);
+	animation-delay: 0s;
+}
+.core7-mark[data-mode="loading"] .core7-s2 {
+	transform: translate(0px, -3.7px);
+	animation-delay: 0.16s;
+}
+.core7-mark[data-mode="loading"] .core7-s3 {
+	transform: translate(-2.6px, -2.6px);
+	animation-delay: 0.32s;
+}
+.core7-mark[data-mode="loading"] .core7-s4 {
+	transform: translate(-3.7px, 0px);
+	animation-delay: 0.48s;
+}
+.core7-mark[data-mode="loading"] .core7-s5 {
+	transform: translate(-2.6px, 2.6px);
+	animation-delay: 0.64s;
+}
+.core7-mark[data-mode="loading"] .core7-s6 {
+	transform: translate(0px, 3.7px);
+	animation-delay: 0.8s;
+}
+.core7-mark[data-mode="loading"] .core7-s7 {
+	transform: translate(2.6px, 2.6px);
+	animation-delay: 0.96s;
+}
+.core7-mark[data-mode="loading"] .core7-core {
+	animation: core7-core-breathe 1.54s ease-in-out infinite;
+}
+
+@keyframes core7-seg-once {
+	0% {
+		transform: translate(var(--tx), var(--ty));
+		opacity: 0.18;
+	}
+	100% {
+		transform: translate(0, 0);
+		opacity: 1;
+	}
+}
+@keyframes core7-segs-once {
+	0%,
+	96% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+@keyframes core7-unified-once {
+	0%,
+	96% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+@keyframes core7-core-once {
+	0% {
+		transform: scale(0.55);
+		opacity: 0;
+	}
+	75% {
+		transform: scale(1.07);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+@keyframes core7-seg-pulse {
+	0%,
+	100% {
+		opacity: 0.26;
+	}
+	28% {
+		opacity: 1;
+	}
+	58% {
+		opacity: 0.26;
+	}
+}
+@keyframes core7-core-breathe {
+	0%,
+	100% {
+		transform: scale(0.92);
+		opacity: 0.72;
+	}
+	50% {
+		transform: scale(1.04);
+		opacity: 1;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.live-dot {
+	.live-dot,
+	.core7-mark[data-mode] .core7-segs,
+	.core7-mark[data-mode] .core7-unified,
+	.core7-mark[data-mode] .core7-seg,
+	.core7-mark[data-mode] .core7-core {
 		animation: none;
+	}
+	.core7-mark[data-mode] .core7-segs {
+		opacity: 0;
+	}
+	.core7-mark[data-mode] .core7-unified {
+		opacity: 1;
 	}
 }
 

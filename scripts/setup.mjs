@@ -75,8 +75,8 @@ function mixHex(hex, target, ratio) {
 
 /** RealtimeKit design-system stops (300 darkest .. 700 lightest). */
 function rtkBrandPalette(accent) {
-	if (accent === '#0a7cfe') {
-		return { 300: '#004fb5', 400: '#0064e0', 500: '#0a7cfe', 600: '#59a3ff', 700: '#8ec4ff' }
+	if (accent === '#3b82f6') {
+		return { 300: '#1d4ed8', 400: '#2563eb', 500: '#3b82f6', 600: '#60a5fa', 700: '#93c5fd' }
 	}
 	return {
 		300: mixHex(accent, '#000000', 0.34),

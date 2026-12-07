@@ -75,11 +75,11 @@ export function Schedule({
 				return (
 					<li
 						key={meeting.id}
-						className={`flex items-center gap-3 rounded-xl py-2 pr-1 pl-3 ${first ? 'bg-panel shadow-[inset_3px_0_0_var(--signal)] ring-1 ring-line' : ''}`}
+						className={`flex items-center gap-3 rounded-xl py-2 pr-1 pl-3 ${first ? 'bg-panel shadow-[inset_2px_0_0_var(--brand-500)] ring-1 ring-line' : ''}`}
 					>
 						<div className="w-11 shrink-0 text-center leading-none">
 							<div className="text-xs text-muted">{shortWeekday.format(start)}</div>
-							<div className="wide mt-1 text-2xl font-extrabold tabular-nums">
+							<div className="heading mt-1 text-2xl font-semibold tabular-nums">
 								{start.getDate()}
 							</div>
 							<div className="mt-0.5 text-xs text-muted">{shortMonth.format(start)}</div>
@@ -319,7 +319,7 @@ function MonthCalendar({ meetings }: { meetings: ScheduledMeeting[] }) {
 							key={date.getDate()}
 							className={`grid aspect-square place-content-center rounded-lg ${
 								hasMeeting
-									? 'bg-board font-bold text-signal dark:bg-signal/15'
+									? 'bg-ink font-semibold text-paper'
 									: isToday
 										? 'font-semibold text-brand-ink ring-1 ring-brand-500/60'
 										: 'text-ink/80'

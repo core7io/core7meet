@@ -967,7 +967,7 @@ describe('room page', () => {
 
 describe('room link previews', () => {
 	const app_html =
-		'<!doctype html><html><head><title>Core7 Meet</title><meta name="application-name" content="Core7 Meet"><link rel="icon" href="/favicon-32x32.png"></head><body><div id="root"></div></body></html>'
+		'<!doctype html><html><head><title>Core7 Meet</title><meta name="application-name" content="Core7 Meet"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon-32x32.png"></head><body><div id="root"></div></body></html>'
 	const assets = {
 		fetch: async (request: Request) => {
 			if (new URL(request.url).pathname === '/site.webmanifest') {
@@ -1014,6 +1014,7 @@ describe('room link previews', () => {
 			expect(html).toContain('<title>Studio Meet</title>')
 			expect(html).toContain('<meta name="application-name" content="Studio Meet">')
 			expect(html).toContain('href="https://cdn.example.test/logo.png"')
+			expect(html).not.toContain('type="image/svg+xml"')
 			expect(html).toContain('window.__MEET_CONFIG__=')
 			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/cards/default.png">`)
 			expect(html).toContain('<meta property="og:title" content="Studio Meet">')
@@ -2117,7 +2118,7 @@ describe('brand config and custom room backgrounds', () => {
 			brand: {
 				name: 'Core7 Meet',
 				logo: null,
-				accent: '#0a7cfe',
+				accent: '#3b82f6',
 				ink: null,
 				heading: 'sans',
 				parentName: null,
@@ -2164,7 +2165,7 @@ describe('brand config and custom room backgrounds', () => {
 		expect(await unsafe.json()).toMatchObject({
 			brand: {
 				logo: null,
-				accent: '#0a7cfe',
+				accent: '#3b82f6',
 				ink: null,
 				parentUrl: null,
 			},
@@ -2480,7 +2481,7 @@ describe('API token, Ed25519 host handoff, health, and export', () => {
 		expect(healthy.status).toBe(200)
 		expect(await healthy.json()).toEqual({
 			status: 'ok',
-			version: '0.1.0',
+			version: '0.2.0',
 			features: {
 				access: true,
 				recordings: true,

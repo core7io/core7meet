@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { getMe } from './api'
 import { parentLabel, useAppConfig } from './brand'
+import { ArrowRightIcon } from './icons'
 import { Logo } from './Logo'
 import { PointCloud } from './PointCloud'
 import { primaryButton, quietButton } from './ui'
@@ -43,16 +44,16 @@ function parseRoomTarget(
 
 const CAPABILITIES = [
 	{
-		title: 'Zero-account team links',
-		body: 'Each room has one standing link with its secret after #, so invites stay out of server logs and link previews.',
+		title: 'Team links, no accounts',
+		body: 'Each room has one standing link. Its secret stays after the #, out of server logs and link previews.',
 	},
 	{
-		title: 'Razor-sharp slide presenting',
-		body: 'Present PDFs, images, or video rendered locally on every participant’s screen instead of blurry screen shares.',
+		title: 'Sharp slide presenting',
+		body: 'PDFs, images and video render on every screen in the call, not as a blurry screen share.',
 	},
 	{
-		title: 'Customized per room',
-		body: 'Tailor visual themes, accent colors, join defaults, agendas, schedules, polls, resources, and recordings per room.',
+		title: 'Shaped to each room',
+		body: 'Themes, accent, join defaults and sections per room: agenda, schedule, polls, files and recordings.',
 	},
 ]
 
@@ -101,56 +102,84 @@ export function LandingPage({
 				<PointCloud variant="hero" />
 				<div
 					aria-hidden="true"
-					className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_30%_45%,var(--paper)_0%,transparent_72%)] opacity-80"
+					className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_22%_48%,var(--paper)_0%,color-mix(in_srgb,var(--paper)_55%,transparent)_45%,transparent_78%)]"
+				/>
+				<div
+					aria-hidden="true"
+					className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-paper to-transparent"
 				/>
 			</div>
 
-			<header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 text-sm sm:px-6">
+			<header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 text-sm sm:px-6">
 				<div className="flex min-w-0 items-center gap-3">
-					<Logo />
+					<Logo mode="assemble" />
 					{brand.parentUrl && parent && (
-						<a href={brand.parentUrl} className={`${quietButton} hidden sm:inline-flex`}>
+						<a href={brand.parentUrl} className={`${quietButton} max-sm:hidden`}>
 							← {parent}
 						</a>
 					)}
 				</div>
-				<div className="flex items-center gap-1.5">
-					<a
-						href={signedIn ? '/' : '/owner'}
-						className={`${quietButton} font-medium whitespace-nowrap`}
-					>
+				<nav className="flex items-center gap-1">
+					{isDefaultBrand && (
+						<a
+							href="https://github.com/core7io/core7meet"
+							className={`${quietButton} max-sm:hidden`}
+						>
+							GitHub
+						</a>
+					)}
+					<a href={signedIn ? '/' : '/owner'} className={`${quietButton} whitespace-nowrap`}>
 						{signedIn ? 'Your meetings' : 'Host sign-in'}
 					</a>
 					{themeButton}
-				</div>
+				</nav>
 			</header>
 
-			<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-12 px-4 py-8 sm:px-6 sm:py-12">
-				<section className="max-w-2xl space-y-6">
-					<div className="inline-flex items-center gap-2 rounded-full border border-line bg-panel/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur-md">
-						<span className="live-dot size-2 rounded-full bg-signal" aria-hidden="true" />
-						<span>{isDefaultBrand ? 'Open-source on Cloudflare' : 'Private video rooms'}</span>
-					</div>
+			<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-12 px-4 py-8 sm:px-6 sm:py-10">
+				<section className="max-w-2xl">
+					<p className="inline-flex items-center gap-2.5 rounded-full border border-line bg-panel/70 py-1 pr-3 pl-2.5 text-xs text-muted shadow-xs backdrop-blur-md">
+						<span
+							className="live-dot size-1.5 rounded-full bg-current text-brand-500"
+							aria-hidden="true"
+						/>
+						{isDefaultBrand ? (
+							<>
+								<span className="font-brand font-semibold tracking-[0.16em] text-ink uppercase">
+									Own your core
+								</span>
+								<span className="h-3 w-px bg-line" aria-hidden="true" />
+								<span>Open source on Cloudflare</span>
+							</>
+						) : (
+							<span>Private video rooms</span>
+						)}
+					</p>
 
-					<h1 className="widest text-balance text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-6xl">
-						{isDefaultBrand
-							? 'Video rooms your team owns.'
-							: 'Simple video rooms, ready from one link.'}
+					<h1 className="display mt-6 text-balance text-[2.75rem] leading-[1.02] font-semibold sm:text-[4.25rem]">
+						{isDefaultBrand ? (
+							<>
+								Video rooms
+								<br />
+								<span className="text-muted">your team owns.</span>
+							</>
+						) : (
+							'Simple video rooms, ready from one link.'
+						)}
 					</h1>
 
-					<p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-						Persistent spaces for small groups — with an agenda, schedule, polls, files, recordings,
-						and synced slide presenting, without guest accounts.
+					<p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+						Persistent spaces for small groups, with an agenda, schedule, polls, files, recordings
+						and synced slides. Guests join from a link, no account needed.
 					</p>
 
 					<form
 						onSubmit={openRoomTarget}
-						className="rounded-2xl border border-line bg-panel/80 p-3 shadow-lg backdrop-blur-md sm:p-4"
+						className="mt-8 max-w-xl rounded-2xl border border-line bg-panel/75 p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.18)] backdrop-blur-xl"
 					>
 						<label htmlFor="room-target" className="sr-only">
 							Team link or room name
 						</label>
-						<div className="flex flex-col gap-2.5 sm:flex-row">
+						<div className="flex flex-col gap-2 sm:flex-row">
 							<input
 								id="room-target"
 								value={target}
@@ -158,53 +187,64 @@ export function LandingPage({
 									setTarget(event.target.value)
 									if (error) setError(null)
 								}}
-								placeholder="Paste a team link or room name (e.g. weekly-sync)"
+								placeholder="Paste a team link or room name"
 								autoComplete="off"
 								spellCheck={false}
-								className="min-w-0 flex-1 rounded-lg border border-line bg-paper/70 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+								className="min-w-0 flex-1 rounded-xl bg-transparent px-3.5 py-2.5 text-[15px] placeholder:text-muted/80 focus:outline-none"
 							/>
-							<button type="submit" className={`${primaryButton} whitespace-nowrap px-5 py-2.5`}>
+							<button type="submit" className={`${primaryButton} rounded-xl px-5 py-2.5`}>
 								Open room
+								<ArrowRightIcon />
 							</button>
 						</div>
-						{error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
-						<div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-							<span>No account needed for guests with a team link.</span>
-							<a href={signedIn ? '/' : '/owner'} className="font-medium text-ink underline">
-								{signedIn ? 'Manage your rooms →' : 'Sign in as host →'}
-							</a>
-						</div>
+						{error && (
+							<p className="px-3.5 pt-1 pb-1.5 text-xs text-red-600 dark:text-red-400">{error}</p>
+						)}
 					</form>
+					<p className="mt-3 flex max-w-xl flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted">
+						<span>Guests need only the team link.</span>
+						<a
+							href={signedIn ? '/' : '/owner'}
+							className="font-medium text-ink underline-offset-4 hover:underline"
+						>
+							{signedIn ? 'Manage your rooms →' : 'Host a room →'}
+						</a>
+					</p>
 				</section>
 
-				<section aria-label="Highlights" className="grid gap-4 sm:grid-cols-3">
-					{CAPABILITIES.map((item) => (
+				<section
+					aria-label="Highlights"
+					className="grid overflow-hidden rounded-2xl border border-line bg-panel/60 backdrop-blur-xl sm:grid-cols-3"
+				>
+					{CAPABILITIES.map((item, n) => (
 						<div
 							key={item.title}
-							className="rounded-xl border border-line/90 bg-panel/70 p-4 shadow-sm backdrop-blur-md"
+							className="border-line p-5 not-first:border-t sm:not-first:border-t-0 sm:not-first:border-l"
 						>
-							<h2 className="wide text-sm font-bold tracking-tight text-ink">{item.title}</h2>
+							<p className="font-brand text-xs text-muted tabular-nums">0{n + 1}</p>
+							<h2 className="heading mt-2.5 text-[15px] font-semibold text-ink">{item.title}</h2>
 							<p className="mt-1.5 text-sm leading-relaxed text-muted">{item.body}</p>
 						</div>
 					))}
 				</section>
 			</main>
 
-			<footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-6 text-xs text-muted sm:px-6">
+			<footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pt-2 pb-6 text-xs text-muted sm:px-6">
 				{isDefaultBrand && !brand.parentUrl ? (
 					<>
 						<span>
 							Built by{' '}
-							<a href="https://idea7.cc" className="underline hover:text-ink">
+							<a href="https://idea7.cc" className="text-ink hover:underline">
 								Idea7
 							</a>{' '}
 							for{' '}
-							<a href="https://core7.io" className="underline hover:text-ink">
-								Core7
+							<a href="https://core7.io" className="text-ink hover:underline">
+								core7.io
 							</a>
+							<span className="font-brand"> · Own your core.</span>
 						</span>
-						<a href="https://github.com/core7io/core7meet" className="underline hover:text-ink">
-							Apache-2.0 Open Source · GitHub
+						<a href="https://github.com/core7io/core7meet" className="hover:text-ink">
+							Apache-2.0 · Source on GitHub
 						</a>
 					</>
 				) : (

@@ -8,21 +8,21 @@ type Point = {
 	v: number
 	seed: number
 	kind: 'lattice' | 'mote'
-	gold: boolean
+	highlight: boolean
 	xJitter: number
 	zJitter: number
 }
 
 type Ripple = { x: number; y: number; start: number }
 
+/** Neutral greys for the cloud itself; the accent only where it's excited or highlighted. */
 type Palette = {
 	dark: boolean
-	brand300: string
-	brand400: string
-	brand500: string
-	brand600: string
-	signal: string
-	ink: string
+	far: string
+	near: string
+	accent: string
+	accentBright: string
+	bloom: string
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -38,7 +38,7 @@ function hexToRgb(hex: string): [number, number, number] {
 			Number.parseInt(raw.slice(4, 6), 16),
 		]
 	}
-	return [10, 124, 254]
+	return [59, 130, 246]
 }
 
 function rgba(rgb: [number, number, number], alpha: number) {
@@ -52,21 +52,29 @@ function readPalette(variant: PointCloudVariant, accent?: string | null): Palett
 	const scale = cssAccent
 		? brandScale(cssAccent)
 		: {
-				300: styles.getPropertyValue('--brand-300').trim() || '#8ec4ff',
-				400: styles.getPropertyValue('--brand-400').trim() || '#59a3ff',
-				500: styles.getPropertyValue('--brand-500').trim() || '#0a7cfe',
-				600: styles.getPropertyValue('--brand-600').trim() || '#0064e0',
+				300: styles.getPropertyValue('--brand-300').trim() || '#93c5fd',
+				400: styles.getPropertyValue('--brand-400').trim() || '#60a5fa',
+				500: styles.getPropertyValue('--brand-500').trim() || '#3b82f6',
+				600: styles.getPropertyValue('--brand-600').trim() || '#2563eb',
 			}
 	const dark = variant === 'constellation' || root.dataset.theme === 'dark'
-	return {
-		dark,
-		brand300: scale[300],
-		brand400: scale[400],
-		brand500: scale[500],
-		brand600: scale[600],
-		signal: styles.getPropertyValue('--signal').trim() || '#ffc21a',
-		ink: styles.getPropertyValue('--ink').trim() || (dark ? '#e6eefc' : '#0d1b33'),
-	}
+	return dark
+		? {
+				dark,
+				far: '#52525b',
+				near: '#a1a1aa',
+				accent: scale[400],
+				accentBright: scale[300],
+				bloom: scale[500],
+			}
+		: {
+				dark,
+				far: '#d4d4d8',
+				near: '#71717a',
+				accent: scale[500],
+				accentBright: scale[600],
+				bloom: scale[500],
+			}
 }
 
 function buildPoints(cols: number, rows: number, motes: number): Point[] {
@@ -87,7 +95,7 @@ function buildPoints(cols: number, rows: number, motes: number): Point[] {
 				v,
 				seed: n * 0.61803398875,
 				kind: 'lattice',
-				gold: n % 17 === 0,
+				highlight: n % 17 === 0,
 				xJitter: jx,
 				zJitter: jz,
 			})
@@ -101,7 +109,7 @@ function buildPoints(cols: number, rows: number, motes: number): Point[] {
 			v: Math.sin(angle) * radius * 1.15,
 			seed: (m + 1) * 1.3247179572,
 			kind: 'mote',
-			gold: m % 7 === 0,
+			highlight: m % 7 === 0,
 			xJitter: 0,
 			zJitter: 0,
 		})
@@ -170,7 +178,7 @@ export function PointCloud({
 			excite: number
 			radius: number
 			alpha: number
-			gold: boolean
+			highlight: boolean
 			kind: 'lattice' | 'mote'
 		}
 		const projected: Projected[] = []
@@ -181,10 +189,10 @@ export function PointCloud({
 			pointer.y += (pointer.ty - pointer.y) * 0.08
 			pointer.active += (pointer.targetActive - pointer.active) * 0.06
 
-			const rgbBright = hexToRgb(palette.dark ? palette.brand300 : palette.brand600)
-			const rgbMid = hexToRgb(palette.dark ? palette.brand400 : palette.brand500)
-			const rgbDeep = hexToRgb(palette.dark ? palette.brand500 : palette.ink)
-			const rgbGold = hexToRgb(palette.signal)
+			const rgbBright = hexToRgb(palette.accentBright)
+			const rgbAccent = hexToRgb(palette.accent)
+			const rgbMid = hexToRgb(palette.near)
+			const rgbDeep = hexToRgb(palette.far)
 
 			g.setTransform(dpr, 0, 0, dpr, 0, 0)
 			g.clearRect(0, 0, width, height)
@@ -201,9 +209,9 @@ export function PointCloud({
 					height * 0.42,
 					Math.max(width, height) * 0.72,
 				)
-				base.addColorStop(0, rgba(hexToRgb(palette.brand500), 0.22))
-				base.addColorStop(0.55, rgba(hexToRgb(palette.brand600), 0.08))
-				base.addColorStop(1, 'rgba(5,10,24,0)')
+				base.addColorStop(0, rgba(hexToRgb(palette.bloom), 0.16))
+				base.addColorStop(0.55, rgba(hexToRgb(palette.bloom), 0.05))
+				base.addColorStop(1, rgba(hexToRgb(palette.bloom), 0))
 				g.fillStyle = base
 				g.fillRect(0, 0, width, height)
 			}
@@ -213,12 +221,12 @@ export function PointCloud({
 				const gx = pointer.active > 0.05 ? cursorX : width * 0.68
 				const gy = pointer.active > 0.05 ? cursorY : height * 0.42
 				const strength =
-					(palette.dark ? 0.16 : 0.1) *
+					(palette.dark ? 0.13 : 0.08) *
 					(variant === 'subtle' ? 0.5 : 1) *
 					Math.max(0.45, pointer.active)
 				const glow = g.createRadialGradient(gx, gy, 0, gx, gy, haloRadius)
-				glow.addColorStop(0, rgba(rgbMid, strength))
-				glow.addColorStop(1, rgba(rgbMid, 0))
+				glow.addColorStop(0, rgba(rgbAccent, strength))
+				glow.addColorStop(1, rgba(rgbAccent, 0))
 				g.fillStyle = glow
 				g.fillRect(0, 0, width, height)
 			}
@@ -304,7 +312,7 @@ export function PointCloud({
 				const depth = Math.max(0, Math.min(1, 1 - (z2 - 1.25) / 2.65))
 				const variantFade = variant === 'subtle' ? 0.58 : variant === 'constellation' ? 0.92 : 1
 				const baseSize = p.kind === 'mote' ? 0.9 + depth * 1.4 : 1.15 + depth * 2.55
-				const radius = baseSize + excite * 2.2
+				const radius = baseSize + excite * 1.6
 				const baseAlpha =
 					(p.kind === 'mote' ? 0.14 + depth * 0.25 : 0.18 + depth * 0.56) * variantFade
 				const alpha = Math.min(0.96, baseAlpha + excite * 0.45)
@@ -316,7 +324,7 @@ export function PointCloud({
 					excite,
 					radius,
 					alpha,
-					gold: p.gold || excite > 0.72,
+					highlight: p.highlight || excite > 0.72,
 					kind: p.kind,
 				})
 			}
@@ -350,9 +358,7 @@ export function PointCloud({
 							(1 - d / maxDist) * (baseLine + boost * 0.44) * Math.min(a.depth, b.depth)
 						if (lineAlpha > 0.018) {
 							g.strokeStyle =
-								boost > 0.42
-									? rgba(rgbBright, lineAlpha)
-									: rgba(palette.dark ? rgbMid : rgbDeep, lineAlpha)
+								boost > 0.42 ? rgba(rgbBright, lineAlpha) : rgba(rgbMid, lineAlpha * 0.8)
 							g.beginPath()
 							g.moveTo(a.sx, a.sy)
 							g.lineTo(b.sx, b.sy)
@@ -366,17 +372,17 @@ export function PointCloud({
 			// Draw soft glow halos on brightest / cursor-excited nodes, then crisp cores.
 			for (const node of projected) {
 				const color =
-					node.gold && (node.depth > 0.48 || node.excite > 0.25)
-						? rgbGold
+					node.highlight && (node.depth > 0.48 || node.excite > 0.25)
+						? rgbAccent
 						: node.excite > 0.22
 							? rgbBright
 							: node.depth > 0.45
 								? rgbMid
 								: rgbDeep
 
-				if (node.excite > 0.2 || (node.gold && node.depth > 0.72)) {
-					const glowR = node.radius * (2.6 + node.excite * 1.4)
-					g.fillStyle = rgba(color, node.alpha * (palette.dark ? 0.2 : 0.14))
+				if (node.excite > 0.2 || (node.highlight && node.depth > 0.72)) {
+					const glowR = node.radius * (2 + node.excite * 0.9)
+					g.fillStyle = rgba(color, node.alpha * (palette.dark ? 0.12 : 0.1))
 					g.beginPath()
 					g.arc(node.sx, node.sy, glowR, 0, Math.PI * 2)
 					g.fill()

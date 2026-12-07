@@ -113,7 +113,7 @@ export function SignInPage({ themeButton }: { themeButton: ReactNode }) {
 			</header>
 			<main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 pb-10">
 				<div className="space-y-6 rounded-2xl border border-line bg-panel/85 p-6 shadow-xl backdrop-blur-md">
-					<Logo />
+					<Logo mode={options === null ? 'loading' : 'settled'} />
 					{options === null && <p className="text-sm text-muted">Loading…</p>}
 					{options?.passwordSignIn && (
 						<form onSubmit={submit} className="space-y-3 text-sm">

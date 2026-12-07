@@ -125,7 +125,7 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 					{themeButton}
 				</header>
 				<main className="mx-auto w-full max-w-md flex-1 space-y-6 px-4 pt-8">
-					<Logo />
+					<Logo mode={state.kind === 'loading' ? 'loading' : 'settled'} />
 					{state.kind === 'loading' && <p className="text-sm text-muted">Opening the room…</p>}
 					{state.kind === 'needs-link' && (
 						<>
@@ -295,7 +295,7 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 					>
 						<header className="flex items-center justify-between gap-2 border-b border-line px-5 py-4">
 							<div>
-								<h2 className="wide text-base font-bold tracking-tight">Room settings</h2>
+								<h2 className="heading text-base font-semibold">Room settings</h2>
 								<p className="text-xs text-muted">{room.meeting.title}</p>
 							</div>
 							<button

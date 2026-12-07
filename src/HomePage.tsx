@@ -20,7 +20,7 @@ import { Logo } from './Logo'
 import { RoomSettings } from './RoomSettings'
 import { SignInSettings } from './SignInSettings'
 import { ROOM_PRESETS } from './themes'
-import { Notice, quietButton, Section } from './ui'
+import { field, Notice, primaryButton, quietButton, Section } from './ui'
 
 /** The owner's meetings: start, join, share, manage and remove them. */
 export function HomePage({ themeButton }: { themeButton: ReactNode }) {
@@ -80,18 +80,18 @@ export function HomePage({ themeButton }: { themeButton: ReactNode }) {
 				</div>
 			</header>
 			<main className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 pb-12">
-				<Logo />
+				<Logo mode={meetings === null && !error ? 'loading' : 'settled'} />
 				{error && <Notice>{error}</Notice>}
 				{meetings === null && !error && <p className="text-sm text-muted">Loading…</p>}
 				{meetings && (
 					<>
 						<NewMeetingForm />
 						<section className="space-y-3">
-							<h2 className="wide text-lg font-bold tracking-tight">Your meetings</h2>
+							<h2 className="heading text-lg font-semibold">Your meetings</h2>
 							{meetings.length === 0 ? (
 								<p className="text-sm text-muted">No meetings yet.</p>
 							) : (
-								<ul className="divide-y divide-line rounded-xl border border-line bg-panel">
+								<ul className="divide-y divide-line rounded-xl border border-line bg-panel shadow-xs">
 									{meetings.map((meeting) => (
 										<MeetingRow key={meeting.id} meeting={meeting} onChanged={load} />
 									))}
@@ -140,13 +140,9 @@ function NewMeetingForm() {
 					onChange={(event) => setTitle(event.target.value)}
 					placeholder="Weekly team sync"
 					maxLength={80}
-					className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+					className={`${field} min-w-0 flex-1 py-2`}
 				/>
-				<button
-					type="submit"
-					disabled={busy}
-					className="rounded-md bg-brand-500 px-4 py-2 font-medium text-white hover:bg-brand-600 disabled:opacity-60"
-				>
+				<button type="submit" disabled={busy} className={primaryButton}>
 					Start
 				</button>
 			</div>
@@ -221,10 +217,7 @@ function MeetingRow({ meeting, onChanged }: { meeting: Meeting; onChanged: () =>
 					</span>
 				</a>
 				<div className="flex items-center gap-2 text-sm">
-					<a
-						href={`/m/${meeting.id}`}
-						className="rounded-md bg-brand-500 px-3 py-1.5 font-medium text-white hover:bg-brand-600"
-					>
+					<a href={`/m/${meeting.id}`} className={`${primaryButton} px-3 py-1.5`}>
 						Join
 					</a>
 					<CopyLinkButton

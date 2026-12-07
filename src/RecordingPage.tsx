@@ -40,7 +40,7 @@ export function RecordingPage({ themeButton }: { themeButton: ReactNode }) {
 		<div className="flex min-h-full flex-col">
 			<header className="flex justify-end p-3">{themeButton}</header>
 			<main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 pb-12">
-				<Logo />
+				<Logo mode={!failed && !recording ? 'loading' : 'settled'} />
 				{failed && (
 					<Notice>
 						This recording link is invalid or has expired. Ask your host for a new one.
