@@ -31,7 +31,7 @@ matches the row.
 | UI components and styling | Unset | Include accessibility and customization needs | Unset |
 | Formatting and lint | Biome by default; rustfmt and Clippy for Rust; framework tooling where needed | Check supported file types and required rules; keep responsibilities clear when combining tools | ESLint and Prettier when framework support or specific rules warrant them; existing project tooling |
 | Package manager | pnpm for new TypeScript apps and workspaces | Shared dependency storage and explicit package boundaries; pin its version and commit the lockfile | npm when minimal setup matters; an existing project's package manager |
-| Dependency maintenance | Knip for periodic dependency cleanup; a small preferred dependency set | Review unused-dependency findings, especially around dynamic loading; use the choices in this catalog before adding another library | Existing cleanup tooling; native framework capabilities |
+| Dependency maintenance | Knip for periodic dependency cleanup; a small preferred dependency set; scheduled version updates for every dependency set, pinned ones included | Review unused-dependency findings, especially around dynamic loading; use the choices in this catalog before adding another library. Exact pins with nothing that moves them left one project 29 advisories behind while it was being built (2026-10-26) | Existing cleanup tooling; native framework capabilities |
 | Testing | Vitest for apps and services; Cargo's tests for Rust; Node's built-in test runner for small Node utilities | Run Worker behavior in the Workers runtime; choose versions compatible with the runtime and test integrations | Existing test suites; browser checks for relevant user flows |
 | Logging and observability | Workers Logs and Traces on Cloudflare; otherwise unset | Include operational needs and data ownership | Unset |
 
@@ -43,7 +43,7 @@ matches the row.
 | File bytes and media | R2 | Keep authorization and record metadata in the owning data store |
 | Realtime state or coordination needing one owner | Durable Objects | Add when coordination warrants them, one per coordinated unit |
 | An adopted reactive Convex backend | Convex | Preserve native transactions, validators and generated API references |
-| Core7's embedded local store | Turso Database engine | Adopted in Core7; evaluate elsewhere. This means the embedded engine, not Turso Cloud |
+| Embedded local database | Turso Database engine | Evaluate per project. This means the embedded engine, not Turso Cloud |
 
 ## Dependency choices
 

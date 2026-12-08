@@ -24,26 +24,9 @@
       }
     },
     {
-      "source": "preferences/models.md",
-      "table": "Work",
-      "prefix": "model-",
-      "related": {
-        "*": "Selection and updates"
-      }
-    },
-    {
-      "source": "preferences/review-seat.md",
-      "table": "Seat"
-    },
-    {
       "source": "preferences/cloudflare.md",
       "table": "Area",
       "prefix": "cloudflare-"
-    },
-    {
-      "source": "preferences/t3code.md",
-      "table": "Job",
-      "prefix": "t3-"
     }
   ],
   "routes": [
@@ -300,31 +283,6 @@
       ]
     },
     {
-      "id": "ship",
-      "source": "skills/ship/SKILL.md",
-      "when": "Taking a change through to a ready pull request or a merge, and handling what arrives after.",
-      "match": [
-        [
-          "ship",
-          "finish",
-          "land",
-          "merge",
-          "merging"
-        ],
-        [
-          "pr",
-          "pull request",
-          "branch",
-          "all the way",
-          "through merge"
-        ]
-      ],
-      "kinds": [
-        "code",
-        "review"
-      ]
-    },
-    {
       "id": "service-workflows",
       "preference": "service-workflows",
       "when": "Choosing Effect or structuring a substantial TypeScript service workflow.",
@@ -355,64 +313,6 @@
           "knip",
           "catalog",
           "catalogs"
-        ]
-      ],
-      "kinds": [
-        "code",
-        "design",
-        "review",
-        "choice"
-      ]
-    },
-    {
-      "id": "models",
-      "source": "preferences/models.md",
-      "when": "Choosing a coding model or considering a successor to a saved choice.",
-      "match": [
-        [
-          "model",
-          "models"
-        ],
-        [
-          "choose",
-          "select",
-          "compare",
-          "default",
-          "upgrade",
-          "newer",
-          "latest"
-        ]
-      ],
-      "exclude": [
-        "3d",
-        "data model",
-        "database model"
-      ],
-      "kinds": [
-        "code",
-        "design",
-        "review",
-        "choice"
-      ]
-    },
-    {
-      "id": "review-seat",
-      "source": "preferences/review-seat.md",
-      "when": "Choosing who reviews a change independently, or overriding that for a project.",
-      "match": [
-        [
-          "review",
-          "reviewer",
-          "adversarial",
-          "second opinion"
-        ],
-        [
-          "who",
-          "model",
-          "seat",
-          "independent",
-          "checkpoint",
-          "override"
         ]
       ],
       "kinds": [
@@ -523,42 +423,6 @@
           "config",
           "test",
           "tests"
-        ]
-      ],
-      "kinds": [
-        "code",
-        "design",
-        "review",
-        "choice"
-      ]
-    },
-    {
-      "id": "t3code",
-      "source": "preferences/t3code.md",
-      "when": "Delegating, watching a pull request, setting up worktrees or project scripts, or scheduling a report in T3 Code.",
-      "match": [
-        [
-          "t3",
-          "t3 code",
-          "t3code",
-          "harness"
-        ],
-        [
-          "delegate",
-          "delegating",
-          "subagent",
-          "watch",
-          "watcher",
-          "worktree",
-          "worktrees",
-          "setup",
-          "script",
-          "scripts",
-          "schedule",
-          "scheduled",
-          "skill",
-          "skills",
-          "review guide"
         ]
       ],
       "kinds": [
