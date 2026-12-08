@@ -52,7 +52,7 @@ Today:
   production engines.
 
 celld is the target for running outside Cloudflare, accepted while it is in
-beta (CT, 2026-10-31). Where portability matters, stay within the bindings celld
+beta (owner decision, 2026-10-31). Where portability matters, stay within the bindings celld
 supports, keep Queue consumers and Workflow steps idempotent with their record in
 the project's own database, and put rate limiting in a Durable Object. Record the
 target in the project.

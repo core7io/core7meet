@@ -5,7 +5,9 @@ to understand and change.
 
 Read the affected flow and its callers far enough to support each finding. Use
 the [design defaults](../guidance/code-design.md) and the project's own
-instructions to tell a real problem from a stylistic preference.
+instructions to tell a real problem from a stylistic preference. Before you
+accept or pass on a challenge to a design or a product's thesis, check whether
+its owning spec already answers it.
 
 Judge findings by consequence, not by category. Broken behavior, a missed
 invariant or a security gap matters; so does unclear ownership, duplicated

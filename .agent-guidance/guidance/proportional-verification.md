@@ -42,13 +42,19 @@ little.
   is ready.
 - Before debugging a slow suite's failure, run that test on main. A failure
   there isn't the change's: report it and fix it apart.
+- A test that fakes `HOME` also points each `XDG_*_HOME` at its scratch
+  directory: one that didn't resolved the real state folder from the session.
 - A skipped test is not a pass. Know which tests the gate skips, and where: a CI
   runner or a worktree without the inputs they need.
 - Put build order in scripts, not memory: a test that needs a built output
   builds it or says it is stale, and a packaging chain is one command.
 - Run one heavy job at a time on a shared machine: parallel suites fail timing
-  tests, and a build that rewrites outputs breaks the other run. Record a test
-  known to fail only under load, so nobody diagnoses it again.
+  tests, and a build that rewrites outputs breaks the other run. To compare two
+  builds' speed there, run them side by side at the same moment: one after the
+  other, a neighbour's suite can make a merge look 130% slower when it is 18%.
+- A test that fails intermittently is broken. Fix it or delete it when you find
+  it, without asking, keeping what it was meant to catch covered: three
+  wall-clock tests left in an issue cost a 30-minute gate rerun each for days.
 - A backlog of stale tests suits a delegated builder in its own worktree while
   the lead carries on. Its brief names the tests to repair; it doesn't choose
   what proves the lead's change.
@@ -73,7 +79,8 @@ Fetch the current target branch. If it moved into the change's dependencies
 since the checks ran, update the branch and rerun the checks the combination
 reaches; a clean merge status says nothing about whether the combined code
 works. Confirm that earlier unresolved findings were fixed or answered: a new
-push doesn't settle them.
+push doesn't settle them, and a finding deferred to an issue the pull request
+links is answered.
 
 ## Breaks you can't take back
 
@@ -89,38 +96,48 @@ sent. Protect against them in one of two ways:
 
 An undo nobody has exercised is a claim, not protection, so check the undo
 itself, and check it again at checkpoints. When your prediction of the cheaper
-path turns out wrong, note it in the project's evidence notes.
+path turns out wrong, note it in your final report or the owner's evidence log.
 
 ## The review seat
 
 The review seat is an independent, adversarial review: a reviewer that didn't
 build the change reads it and tries to break it, using the
 [reviewer role](../roles/reviewer.md). It sits at checkpoints and on changes
-whose mistakes would be expensive: a new module boundary, a pattern others will
-copy, or anything touching content, secrets or authority. One review of a batch
-can cover many small changes.
+whose mistakes would be expensive: a change to who may see or do something, a
+new wait or concurrent path, a changed stored format, a new module boundary or
+concept, a pattern others will copy, or anything touching content or secrets.
+A design with one of these is reviewed before it is built. Other work needs no
+review of its own; one review of a batch can cover many small changes.
 
 The review seat doesn't hold the work. Merge on the fast gate and keep going
 while it reads the batch, then fold its findings into the next change. Hold a
 merge for it only when the change could lose content, leak a secret or bypass an
-authority check.
+authority check. At iterate, while nobody uses the project and it holds no real
+data, it holds no merge even then: its findings hold the checkpoint instead.
 
 A review that runs alongside still has an owner: whoever started it. Receive
 its findings before reporting the work done. If the session will end first,
-hand them to someone who will act on them (the owner, an issue, the project's
-evidence notes) and say where they went.
+hand them to someone who will act on them (the owner, an issue or the owner's
+evidence log) and say where they went.
 
 The reviewer reports, numbering its findings so each fix can name the one it
 answers; whoever leads the change decides what to fix, and says why for any
-finding it leaves. The lead checks that each fix landed. A checkpoint gets one
-review and one round of fixes; send it back for a second pass only when a fix
-is as large as the change or a concrete correctness, security, data or
-architecture blocker remains. When the same kind of finding comes back after
-a fix, stop patching and reconsider the design that keeps producing it.
+finding it leaves. A finding left for later is answered once it is recorded
+where it will be acted on, such as an issue the pull request links; at iterate,
+[which findings wait](#iterate-nobody-relies-on-it-yet) is decided by whether
+ordinary use reaches them. The lead
+checks that each fix landed. A checkpoint gets one review and one round of
+fixes; send it back for a second pass only when a fix is as large as the change
+or a concrete correctness, security, data or architecture blocker remains.
+When the same kind of finding comes back after a fix, stop patching and
+reconsider the design that keeps producing it. A seat that scores the change
+makes both tests concrete: a score below the bar (7 out of 10 by default)
+backed by a finding that holds up is such a blocker, and a score below the bar
+that rises less than a point
+between rounds is that signal.
 
-Who fills the seat is a preference
-([review-seat](../preferences/review-seat.md)). A project that needs a
-different occupant overrides that item with a reason.
+Who fills the seat is the owner's review-seat preference. A project that needs a
+different occupant declares it in its own instructions with a reason.
 
 ## CI budget
 
@@ -140,7 +157,13 @@ Parallel agents multiply CI, because every push and every update before merging
 reruns the gate. Where CI runs on every push, a project may skip it on draft
 pull requests if its workflow also runs the gate when one is marked ready
 (GitHub's `ready_for_review` event, which the default triggers leave out); its
-agents then mark a pull request ready once local checks pass.
+agents then mark a pull request ready once local checks pass. Passing local
+checks is the whole condition: don't add the review seat to it, or review
+holds every merge again.
+
+Count spend from the minutes each job was billed, at the runner's price, over
+the runs that did work. Skipped runs cost nothing and pull a median toward
+zero; a count of runs times a guessed price can be wrong by half.
 
 ## What a project declares
 
@@ -153,8 +176,7 @@ time: the fast gate, the tests a diff reaches, a direct check for each path
 that needs one, and the setup a fresh worktree needs before an agent starts.
 Put them in the project's own runner and name them in its instructions; where
 the agent's tool has a project script menu or worktree hook, expose them there
-too ([T3 Code](../preferences/t3code.md)). An agent
-that finds a check it keeps assembling by hand proposes the command.
+too. An agent that finds a check it keeps assembling by hand proposes the command.
 
 ## Iterate: nobody relies on it yet
 
@@ -167,7 +189,14 @@ The question is whether the change is useful and its code is clear.
   behavior changed, and say so.
 - Fix structural problems before spending time on rare edge cases. Problems that
   could lose real content, leak a secret or bypass an authority check still
-  need a working fix.
+  need a working fix, by the checkpoint; with no real data, review doesn't hold
+  a merge for them ([The review seat](#the-review-seat)).
+- Fix a review finding before merging only when ordinary use reaches it, or when
+  the fix is small and adds no new state or branch. Defer any other finding to
+  an issue under a label the project names, recording the pull request, the
+  mechanism and the reviewer's text, and link it from the pull request. The
+  checkpoint sweeps the label: it fixes what still applies and closes what later
+  changes made irrelevant.
 - Don't build release machinery, migration paths or compatibility suites.
 
 ## Validate: a capability is chosen for real use
