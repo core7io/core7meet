@@ -26,7 +26,8 @@ export function Section({
 	)
 }
 
-const focus =
+/** Classes for a keyboard focus ring, for controls built from scratch. */
+export const focus =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500'
 
 /** Classes for a low-emphasis text button. */

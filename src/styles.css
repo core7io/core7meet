@@ -151,6 +151,17 @@ body {
 	animation: live-pulse 1.8s ease-out infinite;
 }
 
+/* A note over the call, such as "You're muted", eases in rather than popping up. */
+@keyframes call-hint-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+.call-hint {
+	animation: call-hint-in 180ms ease-out;
+}
+
 /* Octa-7 mark states: settled (default), one-shot assemble, and loading pulse. */
 .core7-segs {
 	opacity: 0;
@@ -321,6 +332,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
 	.live-dot,
+	.call-hint,
 	.core7-mark[data-mode] .core7-segs,
 	.core7-mark[data-mode] .core7-unified,
 	.core7-mark[data-mode] .core7-seg,
