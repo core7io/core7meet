@@ -54,6 +54,6 @@ Instead of screen-sharing static slides or pre-recorded video over a low-bitrate
 
 Defaults in `realtimekit/host.json` and `realtimekit/guest.json`:
 
-- **Host:** 720p simulcast camera (up to 9 tiles on desktop, 4 on mobile), host moderation controls, public text/file chat.
-- **Guest:** 480p at 15 fps (`GUEST_CAMERA` in `src/MeetingPage.tsx`) with `h` (full) and `q` (half) simulcast encodings so mobile thumbnail grids receive half-resolution streams.
-- **Screen shares:** Capped at 1080p, 15 fps, `contentHint = 'detail'`, and `max_screenshare_count: 1` so text remains readable even on cellular connections.
+- **Host:** 720p simulcast camera on a computer (up to 9 tiles on desktop, 4 on mobile), host moderation controls, public text/file chat. On a phone the owner sends the guest camera below, since encoding 720p in three copies makes phones run hot.
+- **Guest:** 480p at 15 fps (`LIGHT_CAMERA` in `src/MeetingPage.tsx`) with `h` (full) and `q` (half) simulcast encodings so mobile thumbnail grids receive half-resolution streams.
+- **Screen shares:** Capped at 1080p, 15 fps, `contentHint = 'detail'`, and `max_screenshare_count: 1` so text remains readable even on cellular connections. The call's own tab is left out of the browser's share picker (`selfBrowserSurface: 'exclude'`).
