@@ -80,32 +80,44 @@ function meetingColors(
 }
 
 /**
- * How guests' cameras capture: 480p at 15 fps. RealtimeKit asks for 30 fps
- * whatever the preset says; faces need less, and a phone on a weak link
- * spends what it saves on the shared screen and audio. The owner keeps the
- * host preset's 720p.
+ * How guests' cameras capture, and the owner's on a phone: 480p at 15 fps.
+ * RealtimeKit asks for 30 fps whatever the preset says; faces need less, and a
+ * phone on a weak link spends what it saves on the shared screen and audio. A
+ * phone encoding the host preset's 720p in three copies also runs hot, and its
+ * sound breaks up. The owner on a computer keeps the 720p.
  */
-const GUEST_CAMERA = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15 } }
+const LIGHT_CAMERA = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15 } }
 
 /**
- * The copies of a guest's camera, labelled for how RealtimeKit asks for them:
+ * The copies of a light camera, labelled for how RealtimeKit asks for them:
  * a large tile asks for "h" and a small one for "q". By default it sends a
  * 480p camera as "f" and "h" (Chrome makes only two copies at 480p), so a
  * small tile's "q" wasn't there and a phone showing a guest in a thumbnail got
  * the full stream. Here "h" is full size and "q" half; a new viewer's first
  * request ("f") falls back to "h".
  */
-const GUEST_CAMERA_COPIES: RTCRtpEncodingParameters[] = [
+const LIGHT_CAMERA_COPIES: RTCRtpEncodingParameters[] = [
 	{ rid: 'h', scaleResolutionDownBy: 1 },
 	{ rid: 'q', scaleResolutionDownBy: 2 },
 ]
 
 /**
+ * Whether this device is a phone. Chromium browsers say so; Safari and
+ * Firefox name the device in the user agent. Tablets count as computers.
+ */
+function onPhone() {
+	const { userAgentData } = navigator as { userAgentData?: { mobile?: boolean } }
+	return userAgentData?.mobile ?? /iPhone|iPod|Android.*Mobile/.test(navigator.userAgent)
+}
+
+/**
  * How screen shares capture. A share is one stream with no smaller copies, so
  * everyone, phones included, receives what the sharer sends: up to 1080p at
- * 15 fps, sharp enough for text.
+ * 15 fps, sharp enough for text. The call's own tab is left out of the picker,
+ * so nobody shares the call into itself; Chrome's default has changed before.
  */
 const SCREEN_SHARE = {
+	selfBrowserSurface: 'exclude' as const,
 	width: { max: 1920 },
 	height: { max: 1080 },
 	frameRate: { ideal: 15, max: 15 },
@@ -232,19 +244,20 @@ export default function MeetingPage({
 			] = await Promise.all([getRoom(meetingId), joinMeeting(meetingId, savedName(me))])
 			const roomSettings = loadedSettings ?? DEFAULT_ROOM_SETTINGS
 			const files = presentable(resources)
+			const lightCamera = me.role === 'guest' || onPhone()
 			const client = await initMeeting({
 				authToken,
 				defaults: {
 					audio: !roomSettings.muteOnJoin,
 					video: !roomSettings.cameraOffOnJoin,
 					mediaConfiguration: {
-						...(me.role === 'guest' && { video: GUEST_CAMERA }),
+						...(lightCamera && { video: LIGHT_CAMERA }),
 						screenshare: SCREEN_SHARE,
 					},
 					plugins: [presentationPlugin(presentation.element)],
 				},
-				...(me.role === 'guest' && {
-					overrides: { simulcastConfig: { encodings: GUEST_CAMERA_COPIES } },
+				...(lightCamera && {
+					overrides: { simulcastConfig: { encodings: LIGHT_CAMERA_COPIES } },
 				}),
 			})
 			client?.self.on('roomJoined', () => {
