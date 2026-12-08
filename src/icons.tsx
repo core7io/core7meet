@@ -116,6 +116,13 @@ export const SlidersIcon = (p: Props) => (
 	</Icon>
 )
 
+export const MicOffIcon = (p: Props) => (
+	<Icon {...p}>
+		<rect x="7.5" y="2.5" width="5" height="9" rx="2.5" />
+		<path d="M5 9a5 5 0 0 0 10 0M10 14v3.5M3.5 3.5l13 13" />
+	</Icon>
+)
+
 export const CloseIcon = (p: Props) => (
 	<Icon {...p}>
 		<path d="M5 5l10 10M15 5L5 15" />

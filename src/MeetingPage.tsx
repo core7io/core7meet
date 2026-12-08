@@ -19,6 +19,9 @@ import {
 import { applyAccent, brandPalette, useAppConfig } from './brand'
 import { CallMessage } from './CallMessage'
 import { CopyLinkButton } from './CopyLinkButton'
+import { AloneCard } from './call/AloneCard'
+import { MutedHint } from './call/MutedHint'
+import { callWording, useCallShortcuts } from './call/shortcuts'
 import { loadName, saveName } from './displayName'
 import { PointCloud } from './PointCloud'
 import { preload, presentable, type RoomFile } from './present/files'
@@ -176,6 +179,8 @@ export default function MeetingPage({
 	const effectiveAccent = roomSettings.accent ?? brand.accent
 	const animatedTheme = Boolean(findTheme(roomTheme)?.animated)
 	const roomColors = themeColors(roomTheme)
+	// RealtimeKit's wording, with the keyboard shortcuts in its tooltips.
+	const [wording] = useState(callWording)
 	useWakeLock(inCall)
 
 	useEffect(() => {
@@ -199,6 +204,7 @@ export default function MeetingPage({
 		return () => applyAccent(brand.accent)
 	}, [brand.accent, effectiveAccent, theme, roomColors])
 	const [meeting, initMeeting] = useRealtimeKitClient()
+	useCallShortcuts(meeting, inCall)
 	const started = useRef(false)
 	const shared = usePresentation({
 		client: meeting,
@@ -364,7 +370,7 @@ export default function MeetingPage({
 					className={
 						roomColors
 							? `room-background relative isolate min-h-0 flex-1 bg-board ${animatedTheme ? '' : 'bg-cover bg-center'}`
-							: 'min-h-0 flex-1'
+							: 'relative min-h-0 flex-1'
 					}
 					style={
 						roomColors && !animatedTheme && roomTheme
@@ -378,8 +384,22 @@ export default function MeetingPage({
 						</div>
 					)}
 					<RealtimeKitProvider value={meeting}>
-						<RtkMeeting meeting={meeting} mode="fill" showSetupScreen applyDesignSystem={false} />
+						<RtkMeeting
+							meeting={meeting}
+							mode="fill"
+							showSetupScreen
+							applyDesignSystem={false}
+							t={wording}
+						/>
 					</RealtimeKitProvider>
+					<AloneCard
+						client={meeting}
+						inCall={inCall}
+						owner={owner}
+						meetingId={meetingId}
+						hidden={shared.open}
+					/>
+					<MutedHint client={meeting} inCall={inCall} />
 				</div>
 				{createPortal(
 					<Presentation

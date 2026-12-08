@@ -50,6 +50,14 @@ Instead of screen-sharing static slides or pre-recorded video over a low-bitrate
 - `pdfjs-dist` is loaded on demand only when a PDF is displayed, and Wi-Fi/wired desktop devices preload room slides up to 40 MB (while cellular or Save-Data clients fetch only what is shown).
 - Note: RealtimeKit's cloud recorder captures camera and screen-share tracks only, not the client-side presentation overlay.
 
+## In-call hints (`src/call/`)
+
+Small helpers laid over RealtimeKit's meeting screen, each shown only when it applies:
+
+- **"You're muted":** talking with the microphone off shows a hint with an Unmute button for six seconds, then not again for 30 seconds. RealtimeKit mutes by silencing the microphone track rather than closing it, so the page listens to a copy of that track on the device itself; no sound is sent or kept. A call joined muted opens no microphone, so the hint starts after the first unmute.
+- **Empty-room card:** while nobody else is in the call it says so; the owner's card has a Copy team link button. It goes when someone joins and can be closed.
+- **Keyboard shortcuts:** ⌘D / Ctrl+D turns the microphone on or off and ⌘E / Ctrl+E the camera, as in Google Meet; RealtimeKit's button tooltips name them. They do nothing while typing in a field.
+
 ## Presets & call quality
 
 Defaults in `realtimekit/host.json` and `realtimekit/guest.json`:
