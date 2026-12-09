@@ -44,20 +44,22 @@ Archiving a room removes its guests from RealtimeKit, marks the RealtimeKit meet
 
 ## Presenting in a call (`src/present/`)
 
-Instead of screen-sharing static slides or pre-recorded video over a low-bitrate video stream, the host picks any PDF, image, or video from the room's resources:
+Instead of screen-sharing static slides or pre-recorded video over a low-bitrate video stream, the host picks any PDF, image, or video from a local host-only picker (`PresentPicker.tsx`, which also supports uploading a new file mid-call without disrupting the stage for everyone else):
 
 - The room's Durable Object holds the authoritative presentation state (`open`, `file`, `page`, `playing`, `time`, `at`, `version`) scoped to the active RealtimeKit call session (`call`), so a new call always starts clean.
 - RealtimeKit carries only a lightweight `"changed"` signal (with a 20-second fallback poll); devices fetch the state from `GET /api/meetings/:id/presentation` and render locally inside a shadow-DOM client plugin (`src/present/plugin.ts`).
 - `pdfjs-dist` is loaded on demand only when a PDF is displayed, and Wi-Fi/wired desktop devices preload room slides up to 40 MB (while cellular or Save-Data clients fetch only what is shown).
 - Note: RealtimeKit's cloud recorder captures camera and screen-share tracks only, not the client-side presentation overlay.
 
-## In-call hints (`src/call/`)
+## In-call helpers & controls (`src/call/`)
 
 Small helpers laid over RealtimeKit's meeting screen, each shown only when it applies:
 
 - **"You're muted":** talking with the microphone off shows a hint with an Unmute button for six seconds, then not again for 30 seconds. RealtimeKit mutes by silencing the microphone track rather than closing it, so the page listens to a copy of that track on the device itself; no sound is sent or kept. A call joined muted opens no microphone, so the hint starts after the first unmute.
 - **Empty-room card:** while nobody else is in the call it says so; the owner's card has a Copy team link button. It goes when someone joins and can be closed.
 - **Keyboard shortcuts:** ⌘D / Ctrl+D turns the microphone on or off and ⌘E / Ctrl+E the camera, as in Google Meet; RealtimeKit's button tooltips name them. They do nothing while typing in a field.
+- **Rejoin state:** clicking Rejoin after a dropped call saves the participant's previous mic/camera state in `sessionStorage` (`src/call/rejoin.ts`) briefly so they return muted or on camera as before rather than resetting to room defaults.
+- **Tablet & narrow-window bar:** `tabletFriendlyConfig` (`src/call/config.ts`) removes RealtimeKit's `md` collapse override (768–1079 px) so tablets and split-screen laptops keep Screen Share, Chat, and Participants visible directly on the control bar while phones (`<768 px`) retain the compact mobile bar.
 
 ## Presets & call quality
 

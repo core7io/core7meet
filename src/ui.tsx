@@ -33,11 +33,19 @@ export const focus =
 /** Classes for a low-emphasis text button. */
 export const quietButton = `inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted transition-colors hover:bg-sunken hover:text-ink disabled:opacity-50 ${focus}`
 
+const primaryBase = `inline-flex items-center justify-center gap-2 rounded-lg bg-ink font-medium text-paper shadow-sm transition-colors hover:bg-ink/85 disabled:opacity-60 ${focus}`
+
 /** Classes for the one main action: ink on paper, like the Core7 mark. */
-export const primaryButton = `inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 font-medium text-paper shadow-sm transition-colors hover:bg-ink/85 disabled:opacity-60 ${focus}`
+export const primaryButton = `${primaryBase} px-4 py-2`
+
+const secondaryBase = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-panel font-medium shadow-xs transition-colors hover:bg-sunken disabled:opacity-50 ${focus}`
 
 /** Classes for a bordered secondary button. */
-export const secondaryButton = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-medium shadow-xs transition-colors hover:bg-sunken disabled:opacity-50 ${focus}`
+export const secondaryButton = `${secondaryBase} px-3 py-1.5`
+
+/** Compact toolbar variants for narrow headers (single row on phones, regular padding from `sm`). */
+export const compactPrimaryButton = `${primaryBase} shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5`
+export const compactSecondaryButton = `${secondaryBase} shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5`
 
 /** Classes for a square button holding only an icon; give it an aria-label. */
 export const iconButton = `grid size-8 shrink-0 place-content-center rounded-md text-muted transition-colors hover:bg-sunken hover:text-ink disabled:pointer-events-none disabled:opacity-30 ${focus}`
