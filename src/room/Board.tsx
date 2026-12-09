@@ -33,7 +33,15 @@ const boardButton =
  * the way into the call. Graphite in light and dark alike, with the room's
  * theme art behind it, or a field grid lit by the accent when it has none.
  */
-export function Board({ room, owner }: { room: Room; owner: boolean }) {
+export function Board({
+	room,
+	owner,
+	onJoinCall,
+}: {
+	room: Room
+	owner: boolean
+	onJoinCall?: () => void
+}) {
 	const now = useNow()
 	const settings = room.settings ?? DEFAULT_ROOM_SETTINGS
 	const themeInfo = findTheme(room.theme)
@@ -128,6 +136,21 @@ export function Board({ room, owner }: { room: Room; owner: boolean }) {
 					<div className={`mt-3 flex flex-wrap gap-2 ${centered ? 'justify-center' : ''}`}>
 						<a
 							href={`/m/${room.meeting.id}`}
+							onClick={(event) => {
+								if (
+									!onJoinCall ||
+									event.defaultPrevented ||
+									event.button !== 0 ||
+									event.metaKey ||
+									event.ctrlKey ||
+									event.shiftKey ||
+									event.altKey
+								) {
+									return
+								}
+								event.preventDefault()
+								onJoinCall()
+							}}
 							className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-2.5 font-semibold text-zinc-950 [text-shadow:none] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 						>
 							<span className="size-2 rounded-full bg-brand-500" aria-hidden="true" />

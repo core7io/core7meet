@@ -13,6 +13,7 @@ import {
 	joinMeeting,
 	type Me,
 	type Meeting,
+	type Room,
 	type RoomSettings,
 	signInAsOwner,
 } from './api'
@@ -21,6 +22,7 @@ import { CallMessage } from './CallMessage'
 import { CopyLinkButton } from './CopyLinkButton'
 import { AloneCard } from './call/AloneCard'
 import { MutedHint } from './call/MutedHint'
+import { consumeRejoinMedia, saveRejoinMedia } from './call/rejoin'
 import { callWording, useCallShortcuts } from './call/shortcuts'
 import { loadName, saveName } from './displayName'
 import { PointCloud } from './PointCloud'
@@ -163,10 +165,12 @@ export default function MeetingPage({
 	meetingId,
 	theme,
 	themeButton,
+	initial = null,
 }: {
 	meetingId: string
 	theme: Theme
 	themeButton: ReactNode
+	initial?: { me: Me; room: Room } | null
 }) {
 	const { brand, features } = useAppConfig()
 	const [state, setState] = useState<State>({ kind: 'loading' })
@@ -208,6 +212,8 @@ export default function MeetingPage({
 	const [meeting, initMeeting] = useRealtimeKitClient()
 	useCallShortcuts(meeting, inCall)
 	const started = useRef(false)
+	const initialRef = useRef(initial)
+	const lastMedia = useRef<{ audio: boolean; video: boolean } | null>(null)
 	const shared = usePresentation({
 		client: meeting,
 		meetingId,
@@ -243,28 +249,34 @@ export default function MeetingPage({
 		if (started.current) return
 		started.current = true
 		;(async () => {
-			const me = await getMe()
+			const seeded =
+				initialRef.current && initialRef.current.room.meeting.id === meetingId
+					? initialRef.current
+					: null
+			const me = seeded ? seeded.me : await getMe()
 			if (!me || (me.role === 'guest' && me.meetingId !== meetingId)) {
 				return setState({ kind: 'needs-invite' })
 			}
-			const [
-				{
-					meeting: details,
-					theme: loadedTheme,
-					backgroundRev: loadedRev,
-					settings: loadedSettings,
-					resources,
-				},
-				authToken,
-			] = await Promise.all([getRoom(meetingId), joinMeeting(meetingId, savedName(me))])
+			const [room, authToken] = await Promise.all([
+				seeded ? Promise.resolve(seeded.room) : getRoom(meetingId),
+				joinMeeting(meetingId, savedName(me)),
+			])
+			const {
+				meeting: details,
+				theme: loadedTheme,
+				backgroundRev: loadedRev,
+				settings: loadedSettings,
+				resources,
+			} = room
 			const roomSettings = loadedSettings ?? DEFAULT_ROOM_SETTINGS
 			const files = presentable(resources)
 			const lightCamera = me.role === 'guest' || onPhone()
+			const rejoined = consumeRejoinMedia(meetingId)
 			const client = await initMeeting({
 				authToken,
 				defaults: {
-					audio: !roomSettings.muteOnJoin,
-					video: !roomSettings.cameraOffOnJoin,
+					audio: rejoined ? rejoined.audio : !roomSettings.muteOnJoin,
+					video: rejoined ? rejoined.video : !roomSettings.cameraOffOnJoin,
 					mediaConfiguration: {
 						...(lightCamera && { video: LIGHT_CAMERA }),
 						screenshare: SCREEN_SHARE,
@@ -275,12 +287,25 @@ export default function MeetingPage({
 					overrides: { simulcastConfig: { encodings: LIGHT_CAMERA_COPIES } },
 				}),
 			})
+			let joined = false
+			const rememberMedia = () => {
+				if (!client || !joined) return
+				lastMedia.current = {
+					audio: client.self.audioEnabled,
+					video: client.self.videoEnabled,
+				}
+			}
 			client?.self.on('roomJoined', () => {
+				joined = true
+				rememberMedia()
 				saveName(client.self.name)
 				setInCall(true)
 			})
+			client?.self.on('audioUpdate', rememberMedia)
+			client?.self.on('videoUpdate', rememberMedia)
 			client?.self.on('roomLeft', ({ state }) => {
 				if (!ENDINGS[state]) return
+				joined = false
 				setInCall(false)
 				// The first reason stands: leaving after a failure isn't "you left".
 				setEnding((current) => current ?? state)
@@ -309,13 +334,31 @@ export default function MeetingPage({
 		})
 	}, [meetingId, initMeeting, presentation])
 
+	// Release the call and media when navigating back via client history, while
+	// ignoring React StrictMode's simulated unmount at the same call URL.
+	useEffect(() => {
+		if (!meeting) return
+		return () => {
+			if (!location.pathname.startsWith(`/m/${meetingId}`)) {
+				meeting.leave().catch(() => {})
+			}
+		}
+	}, [meeting, meetingId])
+
 	if (state.kind === 'ready' && ending) {
 		return (
 			<CallMessage themeButton={themeButton}>
 				<p className="heading text-xl font-semibold">{ENDINGS[ending]}</p>
 				<div className="flex flex-wrap gap-2">
 					{ending !== 'kicked' && (
-						<button type="button" onClick={() => location.reload()} className={primaryButton}>
+						<button
+							type="button"
+							onClick={() => {
+								if (lastMedia.current) saveRejoinMedia(meetingId, lastMedia.current)
+								location.reload()
+							}}
+							className={primaryButton}
+						>
 							Rejoin
 						</button>
 					)}
