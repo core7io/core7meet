@@ -12,7 +12,7 @@
 	"assets": {
 		"binding": "ASSETS",
 		"not_found_handling": "single-page-application",
-		"run_worker_first": ["/*", "!/cards/*", "!/*.png", "!/*.ico", "!/*.webmanifest"]
+		"run_worker_first": ["/*", "!/cards/*", "!/*.png", "!/*.ico", "!/*.svg", "!/*.webmanifest"]
 	},
 	"vars": {
 		// Required deployment vars (non-secret values can live here instead of secrets):
@@ -27,8 +27,8 @@
 		// Branding (aligned with core7web site look tokens):
 		"BRAND_NAME": "Core7 Meet"
 		// "BRAND_LOGO_URL": "https://example.com/logo.png",
-		// "BRAND_ACCENT": "#0a7cfe",
-		// "BRAND_INK": "#0d1b33",
+		// "BRAND_ACCENT": "#3b82f6",
+		// "BRAND_INK": "#09090b",
 		// "BRAND_HEADING": "sans", // "sans" or "serif"
 		// "BRAND_PARENT_NAME": "My Site",
 		// "BRAND_PARENT_URL": "https://example.com",
