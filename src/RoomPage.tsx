@@ -39,7 +39,15 @@ type State =
  * The link's code rides after `#`, so it never reaches a server log; this page
  * sends it to the Worker for a guest session, then drops it from the address.
  */
-export function RoomPage({ name, themeButton }: { name: string; themeButton: ReactNode }) {
+export function RoomPage({
+	name,
+	themeButton,
+	onJoinCall,
+}: {
+	name: string
+	themeButton: ReactNode
+	onJoinCall?: (me: Me, room: Room) => void
+}) {
 	const { brand, features } = useAppConfig()
 	const parent = parentLabel(brand)
 	const [state, setState] = useState<State>({ kind: 'loading' })
@@ -244,7 +252,11 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 			)}
 
 			<main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
-				<Board room={room} owner={owner} />
+				<Board
+					room={room}
+					owner={owner}
+					onJoinCall={onJoinCall ? () => onJoinCall(me, room) : undefined}
+				/>
 				{(hasLeftColumn || hasSchedule) && (
 					<div
 						className={
