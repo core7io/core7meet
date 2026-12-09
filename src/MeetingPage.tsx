@@ -26,6 +26,7 @@ import { loadName, saveName } from './displayName'
 import { PointCloud } from './PointCloud'
 import { preload, presentable, type RoomFile } from './present/files'
 import { Presentation } from './present/Presentation'
+import { PresentPicker } from './present/PresentPicker'
 import {
 	changeOf,
 	createPresentationView,
@@ -170,6 +171,7 @@ export default function MeetingPage({
 	const { brand, features } = useAppConfig()
 	const [state, setState] = useState<State>({ kind: 'loading' })
 	const [inCall, setInCall] = useState(false)
+	const [picking, setPicking] = useState(false)
 	const [ending, setEnding] = useState<LeaveRoomState | null>(null)
 	// The presentation's view: RealtimeKit places it, React fills it.
 	const [presentation] = useState(createPresentationView)
@@ -219,15 +221,22 @@ export default function MeetingPage({
 		[inCall, files, meetingId],
 	)
 	// The owner's picker reads the room's files again: one may have been added.
-	const refreshFiles = useCallback(() => {
-		getRoom(meetingId).then(
-			({ resources }) =>
-				setState((current) =>
-					current.kind === 'ready' ? { ...current, files: presentable(resources) } : current,
-				),
-			() => {},
-		)
-	}, [meetingId])
+	const refreshFiles = useCallback(
+		() =>
+			getRoom(meetingId).then(
+				({ resources }) => {
+					const next = presentable(resources)
+					setState((current) => (current.kind === 'ready' ? { ...current, files: next } : current))
+					return next
+				},
+				() => [] as RoomFile[],
+			),
+		[meetingId],
+	)
+
+	useEffect(() => {
+		if (!inCall) setPicking(false)
+	}, [inCall])
 
 	useEffect(() => {
 		// Join once, even when React runs effects twice in development.
@@ -342,13 +351,13 @@ export default function MeetingPage({
 							{inCall && (
 								<button
 									type="button"
-									onClick={() =>
-										shared.change(
-											shared.presentation
-												? { ...changeOf(shared.presentation), open: !shared.open }
-												: { open: true, file: null, page: 1, playing: false, time: 0 },
-										)
-									}
+									onClick={() => {
+										if (shared.open && shared.presentation) {
+											shared.change({ ...changeOf(shared.presentation), open: false })
+										} else {
+											setPicking(true)
+										}
+									}}
 									className={shared.open ? primaryButton : secondaryButton}
 									title="Show the call a PDF, image or video from the room page, drawn on each device"
 								>
@@ -401,17 +410,32 @@ export default function MeetingPage({
 					/>
 					<MutedHint client={meeting} inCall={inCall} />
 				</div>
+				{owner && inCall && picking && (
+					<PresentPicker
+						meetingId={meetingId}
+						files={state.files}
+						activeFileId={shared.open ? (shared.presentation?.file ?? null) : null}
+						onRefresh={refreshFiles}
+						onPick={(picked) => {
+							setPicking(false)
+							shared.change(
+								{ open: true, file: picked.id, page: 1, playing: false, time: 0 },
+								picked,
+							)
+						}}
+						onClose={() => setPicking(false)}
+					/>
+				)}
 				{createPortal(
 					<Presentation
 						meetingId={meetingId}
-						files={state.files}
 						shownFile={shared.file}
-						onPicking={refreshFiles}
 						owner={owner}
 						open={shared.open}
 						shown={shared.presentation}
 						offset={shared.offset}
 						onChange={shared.change}
+						onPickAnother={() => setPicking(true)}
 					/>,
 					presentation.mount,
 				)}

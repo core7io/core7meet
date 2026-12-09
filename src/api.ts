@@ -166,13 +166,13 @@ export const answerPoll = (id: string, poll: string, name: string, choices: stri
 export const addLink = (id: string, link: { title: string; url: string; embed: boolean }) =>
 	request<unknown>('POST', `/meetings/${id}/resources`, link)
 
-export const uploadFile = async (id: string, file: File, title: string) =>
-	handle<unknown>(
+export const uploadFile = async (id: string, file: File, title: string, contentType?: string) =>
+	handle<{ id: string }>(
 		await fetch(
 			`/api/meetings/${id}/files?name=${encodeURIComponent(file.name)}&title=${encodeURIComponent(title)}`,
 			{
 				method: 'POST',
-				headers: { 'Content-Type': file.type || 'application/octet-stream' },
+				headers: { 'Content-Type': contentType || file.type || 'application/octet-stream' },
 				body: file,
 			},
 		),

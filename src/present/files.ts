@@ -2,12 +2,39 @@ import { fileSrc, type Resource } from '../api'
 
 export type RoomFile = Extract<Resource, { kind: 'file' }>
 
+/** Extension fallback when a browser leaves `File.type` empty on upload. */
+const EXTENSION_MIME: Record<string, string> = {
+	pdf: 'application/pdf',
+	png: 'image/png',
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	gif: 'image/gif',
+	webp: 'image/webp',
+	mp4: 'video/mp4',
+	webm: 'video/webm',
+}
+
+function presentableKind(type: string) {
+	if (type === 'application/pdf') return 'pdf' as const
+	if (/^image\/(png|jpeg|gif|webp)$/.test(type)) return 'image' as const
+	if (/^video\/(mp4|webm)$/.test(type)) return 'video' as const
+	return null
+}
+
 /** How a room file is presented, or null if it can't be. */
 export function kindOf(file: RoomFile) {
-	if (file.type === 'application/pdf') return 'pdf' as const
-	if (/^image\/(png|jpeg|gif|webp)$/.test(file.type)) return 'image' as const
-	if (/^video\/(mp4|webm)$/.test(file.type)) return 'video' as const
-	return null
+	return presentableKind(file.type.split(';')[0]?.trim().toLowerCase() ?? '')
+}
+
+/**
+ * Resolves a presentable MIME type for a chosen file, falling back to its
+ * extension when the browser supplies an empty `type`, or `null` if unsupported.
+ */
+export function presentableType(file: { type: string; name: string }): string | null {
+	const mime = file.type.split(';')[0]?.trim().toLowerCase() ?? ''
+	if (mime) return presentableKind(mime) ? mime : null
+	const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+	return EXTENSION_MIME[ext] ?? null
 }
 
 export const presentable = (resources: Resource[]) =>
