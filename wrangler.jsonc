@@ -14,7 +14,7 @@
 		// cached for good and a missing one isn't answered with the app's HTML;
 		// the other static files are served without it.
 		"not_found_handling": "single-page-application",
-		"run_worker_first": ["/*", "!/cards/*", "!/*.png", "!/*.ico", "!/*.webmanifest"]
+		"run_worker_first": ["/*", "!/cards/*", "!/*.png", "!/*.ico", "!/*.svg", "!/*.webmanifest"]
 	},
 	"vars": {
 		"RTK_HOST_PRESET": "meet_host",

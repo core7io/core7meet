@@ -172,6 +172,7 @@ function NewMeetingForm() {
 
 function MeetingRow({ meeting, onChanged }: { meeting: Meeting; onChanged: () => void }) {
 	const [linkNote, setLinkNote] = useState<string | null>(null)
+	const [settingsOpen, setSettingsOpen] = useState(false)
 
 	async function remove() {
 		if (
@@ -227,20 +228,26 @@ function MeetingRow({ meeting, onChanged }: { meeting: Meeting; onChanged: () =>
 					/>
 				</div>
 			</div>
-			<details className="text-sm">
+			<details
+				className="text-sm"
+				open={settingsOpen}
+				onToggle={(event) => setSettingsOpen(event.currentTarget.open)}
+			>
 				<summary className="cursor-pointer text-muted">Room settings</summary>
-				<div className="space-y-4 pt-3">
-					<RoomSettings meeting={meeting} onChanged={onChanged} />
-					<div className="flex flex-wrap gap-2">
-						<button type="button" onClick={resetLink} className={quietButton}>
-							Reset team link
-						</button>
-						<button type="button" onClick={remove} className={quietButton}>
-							Remove meeting
-						</button>
+				{settingsOpen && (
+					<div className="space-y-4 pt-3">
+						<RoomSettings meeting={meeting} onChanged={onChanged} />
+						<div className="flex flex-wrap gap-2">
+							<button type="button" onClick={resetLink} className={quietButton}>
+								Reset team link
+							</button>
+							<button type="button" onClick={remove} className={quietButton}>
+								Remove meeting
+							</button>
+						</div>
+						{linkNote && <p className="text-muted">{linkNote}</p>}
 					</div>
-					{linkNote && <p className="text-muted">{linkNote}</p>}
-				</div>
+				)}
 			</details>
 		</li>
 	)

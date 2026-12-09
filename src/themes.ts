@@ -208,7 +208,7 @@ export function findTheme(id: string | null | undefined) {
 
 /** RealtimeKit colors for a room theme (built-in or uploaded custom background). */
 export function themeColors(id: string | null | undefined): MeetingColors | null {
-	return findTheme(id)?.colors ?? (id === CUSTOM_THEME ? NAVY : null)
+	return findTheme(id)?.colors ?? (id === CUSTOM_THEME ? GRAPHITE : null)
 }
 
 /** Preset id matching `settings`'s sections and call join defaults, or null if customized. */
