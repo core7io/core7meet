@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getRecordingStatus, startRecording, stopRecording } from './api'
-import { secondaryButton } from './ui'
+import { compactSecondaryButton, focus } from './ui'
 
 /**
  * Starts and stops recording the meeting. Everyone in the call sees
@@ -48,7 +48,7 @@ export function RecordButton({ meetingId }: { meetingId: string }) {
 			<button
 				type="button"
 				onClick={check}
-				className={secondaryButton}
+				className={compactSecondaryButton}
 				title="Could not tell whether it's recording"
 			>
 				Recording unknown · Retry
@@ -60,19 +60,24 @@ export function RecordButton({ meetingId }: { meetingId: string }) {
 			type="button"
 			onClick={toggle}
 			disabled={state === 'busy' || state === 'failed'}
+			aria-label={state === 'on' ? 'Stop recording' : undefined}
 			className={
 				state === 'on'
-					? 'inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600'
-					: secondaryButton
+					? `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-red-600 px-2.5 py-1 font-medium text-white hover:bg-red-700 sm:px-3 sm:py-1.5 focus-visible:outline-red-600 ${focus}`
+					: compactSecondaryButton
 			}
 		>
-			{state === 'on'
-				? '● Stop recording'
-				: state === 'busy'
-					? 'Working…'
-					: state === 'failed'
-						? 'Recording failed'
-						: 'Record'}
+			{state === 'on' ? (
+				<>
+					● Stop<span className="hidden sm:inline"> recording</span>
+				</>
+			) : state === 'busy' ? (
+				'Working…'
+			) : state === 'failed' ? (
+				'Recording failed'
+			) : (
+				'Record'
+			)}
 		</button>
 	)
 }

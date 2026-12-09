@@ -8,12 +8,14 @@ import { secondaryButton } from './ui'
  */
 export function CopyLinkButton({
 	label,
+	ariaLabel,
 	title,
 	getLink,
 	className = secondaryButton,
 	icon,
 }: {
-	label: string
+	label: ReactNode
+	ariaLabel?: string
 	title: string
 	getLink: () => Promise<SharedLink>
 	/** The button's classes, in place of the usual secondary button's. */
@@ -44,7 +46,13 @@ export function CopyLinkButton({
 	}
 
 	return (
-		<button type="button" onClick={copy} title={title} className={className}>
+		<button
+			type="button"
+			aria-label={state === 'idle' ? ariaLabel : undefined}
+			onClick={copy}
+			title={title}
+			className={className}
+		>
 			{icon}
 			{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : label}
 		</button>

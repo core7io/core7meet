@@ -1,7 +1,20 @@
 import type { LeaveRoomState } from '@cloudflare/realtimekit'
 import { RealtimeKitProvider, useRealtimeKitClient } from '@cloudflare/realtimekit-react'
-import { provideRtkDesignSystem, RtkMeeting } from '@cloudflare/realtimekit-react-ui'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import {
+	createDefaultConfig,
+	generateConfig,
+	provideRtkDesignSystem,
+	RtkMeeting,
+} from '@cloudflare/realtimekit-react-ui'
+import {
+	type ComponentRef,
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import {
 	ApiError,
@@ -21,6 +34,7 @@ import { applyAccent, brandPalette, useAppConfig } from './brand'
 import { CallMessage } from './CallMessage'
 import { CopyLinkButton } from './CopyLinkButton'
 import { AloneCard } from './call/AloneCard'
+import { tabletFriendlyConfig } from './call/config'
 import { MutedHint } from './call/MutedHint'
 import { consumeRejoinMedia, saveRejoinMedia } from './call/rejoin'
 import { callWording, useCallShortcuts } from './call/shortcuts'
@@ -38,7 +52,13 @@ import {
 import { RecordButton } from './RecordButton'
 import type { Theme } from './theme'
 import { findTheme, themeColors } from './themes'
-import { Notice, primaryButton, secondaryButton } from './ui'
+import {
+	compactPrimaryButton,
+	compactSecondaryButton,
+	Notice,
+	primaryButton,
+	secondaryButton,
+} from './ui'
 
 /** The app's own typeface, already loaded; without it the call falls back to the browser's. */
 const FONT = '"Geist Variable", ui-sans-serif, system-ui, sans-serif'
@@ -210,7 +230,47 @@ export default function MeetingPage({
 		return () => applyAccent(brand.accent)
 	}, [brand.accent, effectiveAccent, theme, roomColors])
 	const [meeting, initMeeting] = useRealtimeKitClient()
+	const meetingEl = useRef<ComponentRef<typeof RtkMeeting>>(null)
 	useCallShortcuts(meeting, inCall)
+	const uiConfig = useMemo(
+		() =>
+			meeting
+				? tabletFriendlyConfig(
+						meeting.self.config
+							? generateConfig(meeting.self.config, meeting).config
+							: createDefaultConfig(),
+					)
+				: undefined,
+		[meeting],
+	)
+	useEffect(() => {
+		const el = meetingEl.current
+		if (!el || !uiConfig) return
+		let cancelled = false
+		// RtkMeeting.connectedCallback() forces loadConfigFromPreset = true and overwrites
+		// `config`, so re-apply our tablet-friendly config once mounted / upgraded.
+		const apply = () => {
+			if (cancelled || !meetingEl.current) return
+			meetingEl.current.loadConfigFromPreset = false
+			meetingEl.current.applyDesignSystem = false
+			meetingEl.current.config = { ...uiConfig }
+		}
+		const onReady = () => queueMicrotask(apply)
+		document.addEventListener('rtkPeerStoreReady', onReady)
+		customElements
+			.whenDefined('rtk-meeting')
+			.then(() =>
+				(
+					el as ComponentRef<typeof RtkMeeting> & { componentOnReady?: () => Promise<unknown> }
+				).componentOnReady?.(),
+			)
+			.then(apply)
+			.catch(() => {})
+		return () => {
+			cancelled = true
+			document.removeEventListener('rtkPeerStoreReady', onReady)
+		}
+	}, [uiConfig])
 	const started = useRef(false)
 	const initialRef = useRef(initial)
 	const lastMedia = useRef<{ audio: boolean; video: boolean } | null>(null)
@@ -378,45 +438,80 @@ export default function MeetingPage({
 			<div className="flex h-dvh flex-col" data-theme={roomColors ? 'dark' : undefined}>
 				{/* Guests get the whole screen; the call has its own header. */}
 				{owner && (
-					<header
-						className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-1.5 text-sm text-ink"
-						style={roomColors ? { background: roomColors.background[1000] } : undefined}
-					>
-						<a href="/" className="text-muted hover:text-ink hover:underline">
-							← Meetings
-						</a>
-						<div className="flex flex-wrap items-center gap-2">
-							{inCall && shared.failed && (
-								<span role="status" className="text-xs text-muted">
-									Couldn’t reach the server. The call still shows what it showed before.
-								</span>
-							)}
-							{inCall && (
-								<button
-									type="button"
-									onClick={() => {
-										if (shared.open && shared.presentation) {
-											shared.change({ ...changeOf(shared.presentation), open: false })
-										} else {
-											setPicking(true)
-										}
-									}}
-									className={shared.open ? primaryButton : secondaryButton}
-									title="Show the call a PDF, image or video from the room page, drawn on each device"
+					<>
+						<header
+							className="flex flex-nowrap items-center justify-between gap-2 border-b border-line px-2.5 py-1 text-xs text-ink sm:px-3 sm:py-1.5 sm:text-sm"
+							style={roomColors ? { background: roomColors.background[1000] } : undefined}
+						>
+							<div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap sm:gap-3">
+								<a
+									href="/"
+									aria-label="All meetings"
+									className="text-muted hover:text-ink hover:underline"
 								>
-									{shared.open ? 'Stop presenting' : 'Present'}
-								</button>
-							)}
-							{features.recordings && <RecordButton meetingId={meetingId} />}
-							<CopyLinkButton
-								label="Copy team link"
-								title="Copy the link guests open this room with. It stays the same until you reset it."
-								getLink={() => getTeamLink(meetingId)}
-							/>
-							{/* A themed room keeps its own colors, so the theme switch would do nothing. */}
-							{!roomColors && themeButton}
-						</div>
-					</header>
+									←<span className="hidden sm:inline"> Meetings</span>
+								</a>
+								<a
+									href={`/${state.details.name}`}
+									target="_blank"
+									rel="noreferrer"
+									title="Open the room page in a new tab"
+									className="text-muted hover:text-ink hover:underline"
+								>
+									Room<span className="hidden sm:inline"> page</span>
+								</a>
+							</div>
+							<div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:gap-2">
+								{inCall && (
+									<button
+										type="button"
+										aria-label={shared.open ? 'Stop presenting' : 'Present'}
+										onClick={() => {
+											if (shared.open && shared.presentation) {
+												shared.change({ ...changeOf(shared.presentation), open: false })
+											} else {
+												setPicking(true)
+											}
+										}}
+										className={shared.open ? compactPrimaryButton : compactSecondaryButton}
+										title="Show the call a PDF, image or video from the room page, drawn on each device"
+									>
+										{shared.open ? (
+											<>
+												Stop<span className="hidden sm:inline"> presenting</span>
+											</>
+										) : (
+											'Present'
+										)}
+									</button>
+								)}
+								{features.recordings && <RecordButton meetingId={meetingId} />}
+								<CopyLinkButton
+									ariaLabel="Copy team link"
+									label={
+										<>
+											<span className="sm:hidden">Link</span>
+											<span className="hidden sm:inline">Copy team link</span>
+										</>
+									}
+									title="Copy the link guests open this room with. It stays the same until you reset it."
+									getLink={() => getTeamLink(meetingId)}
+									className={compactSecondaryButton}
+								/>
+								{/* A themed room keeps its own colors, so the theme switch would do nothing. */}
+								{!roomColors && themeButton}
+							</div>
+						</header>
+						{inCall && shared.failed && (
+							<p
+								role="status"
+								className="border-b border-line px-3 py-1 text-center text-xs text-muted"
+								style={roomColors ? { background: roomColors.background[1000] } : undefined}
+							>
+								Couldn’t reach the server. The call still shows what it showed before.
+							</p>
+						)}
+					</>
 				)}
 				<div
 					className={
@@ -437,10 +532,13 @@ export default function MeetingPage({
 					)}
 					<RealtimeKitProvider value={meeting}>
 						<RtkMeeting
+							ref={meetingEl}
 							meeting={meeting}
 							mode="fill"
 							showSetupScreen
 							applyDesignSystem={false}
+							loadConfigFromPreset={false}
+							config={uiConfig}
 							t={wording}
 						/>
 					</RealtimeKitProvider>
