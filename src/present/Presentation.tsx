@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { fileSrc, type PresentationChange, type Presentation as Shown } from '../api'
-import { FileIcon, PlayIcon } from '../icons'
+import { PlayIcon } from '../icons'
 import { kindOf, loadFile, type RoomFile } from './files'
 import { PdfSlide } from './PdfSlide'
 import { changeOf } from './plugin'
@@ -9,31 +9,28 @@ const toolButton =
 	'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white hover:bg-white/15 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-signal'
 
 /**
- * What the owner presents in the call: a room file drawn on each device. The
- * owner picks it from `files`, which `onPicking` refreshes, and moves through
- * it; everyone else follows. `shownFile` is the file the Worker says is
- * shown. Nothing renders while it's closed.
+ * What the owner presents in the call: a room file drawn on each device.
+ * `shownFile` is the file the Worker says is shown. Nothing renders while
+ * it's closed.
  */
 export function Presentation({
 	meetingId,
-	files,
 	shownFile,
 	owner,
 	open,
 	shown,
 	offset,
 	onChange,
-	onPicking,
+	onPickAnother,
 }: {
 	meetingId: string
-	files: RoomFile[]
 	shownFile: RoomFile | null
 	owner: boolean
 	open: boolean
 	shown: Shown | null
 	offset: number
 	onChange: (change: PresentationChange, file?: RoomFile | null) => void
-	onPicking: () => void
+	onPickAnother?: () => void
 }) {
 	const [pages, setPages] = useState(0)
 	const file = (shown?.file && shownFile?.id === shown.file && shownFile) || null
@@ -74,19 +71,9 @@ export function Presentation({
 		<div className="relative flex size-full flex-col bg-board text-white">
 			<div className="min-h-0 flex-1 p-2 sm:p-4">
 				{!file ? (
-					owner ? (
-						<FilePicker
-							files={files}
-							onOpen={onPicking}
-							onPick={(picked) =>
-								onChange({ open: true, file: picked.id, page: 1, playing: false, time: 0 }, picked)
-							}
-						/>
-					) : (
-						<p className="grid size-full place-content-center text-sm text-white/70">
-							The host is choosing what to show…
-						</p>
-					)
+					<p className="grid size-full place-content-center text-sm text-white/70">
+						{owner ? 'Choose a file to present.' : 'The host is choosing what to show…'}
+					</p>
 				) : (
 					<Shows
 						meetingId={meetingId}
@@ -124,60 +111,13 @@ export function Presentation({
 							</button>
 						</>
 					)}
-					<button
-						type="button"
-						className={`${toolButton} ml-2`}
-						onClick={() =>
-							onChange({ ...changeOf(shown), file: null, page: 1, playing: false, time: 0 })
-						}
-					>
-						Show something else
-					</button>
+					{onPickAnother && (
+						<button type="button" className={`${toolButton} ml-2`} onClick={onPickAnother}>
+							Show something else
+						</button>
+					)}
 				</div>
 			)}
-		</div>
-	)
-}
-
-/** The room's presentable files, read again each time it opens: one may have just been added. */
-function FilePicker({
-	files,
-	onOpen,
-	onPick,
-}: {
-	files: RoomFile[]
-	onOpen: () => void
-	onPick: (file: RoomFile) => void
-}) {
-	// biome-ignore lint/correctness/useExhaustiveDependencies: once per opening.
-	useEffect(onOpen, [])
-	if (!files.length) {
-		return (
-			<p className="mx-auto grid size-full max-w-sm place-content-center text-center text-sm text-white/70">
-				Add PDFs, images or videos to the room page’s resources, and you can show them here.
-			</p>
-		)
-	}
-	return (
-		<div className="mx-auto flex size-full max-w-md flex-col justify-center gap-3">
-			<p className="heading text-lg font-semibold">Show the call</p>
-			<ul className="max-h-full space-y-1 overflow-y-auto">
-				{files.map((file) => (
-					<li key={file.id}>
-						<button
-							type="button"
-							onClick={() => onPick(file)}
-							className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-signal"
-						>
-							{kindOf(file) === 'video' ? <PlayIcon /> : <FileIcon />}
-							<span className="min-w-0 flex-1 truncate">{file.title}</span>
-							<span className="text-xs text-white/60">
-								{Math.max(1, Math.round(file.size / 1e6))} MB
-							</span>
-						</button>
-					</li>
-				))}
-			</ul>
 		</div>
 	)
 }
