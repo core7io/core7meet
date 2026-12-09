@@ -1,6 +1,7 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react'
 import {
 	ApiError,
+	archiveMeeting,
 	backgroundSrc,
 	DEFAULT_ROOM_SETTINGS,
 	getRoom,
@@ -10,6 +11,7 @@ import {
 	type RoomSettingsPatch,
 	type RoomSettings as RoomSettingsValue,
 	removeBackground,
+	resetTeamLink,
 	updateRoom,
 	uploadBackground,
 } from './api'
@@ -48,10 +50,12 @@ export function RoomSettings({
 	meeting,
 	initialRoom,
 	onChanged,
+	onArchived,
 }: {
 	meeting: Meeting
 	initialRoom?: Room
 	onChanged: () => void
+	onArchived?: () => void
 }) {
 	const { brand } = useAppConfig()
 	const [title, setTitle] = useState(meeting.title)
@@ -69,6 +73,7 @@ export function RoomSettings({
 	const [subtitle, setSubtitle] = useState(initialRoom?.settings.subtitle ?? '')
 	const [customColor, setCustomColor] = useState(initialRoom?.settings.accent ?? brand.accent)
 	const [note, setNote] = useState<string | null>(null)
+	const [linkNote, setLinkNote] = useState<string | null>(null)
 	const [saving, setSaving] = useState(false)
 	const colorTimer = useRef<number | null>(null)
 
@@ -255,6 +260,48 @@ export function RoomSettings({
 			onChanged()
 		} catch {
 			setNote('Could not remove the custom background. Try again.')
+		} finally {
+			setSaving(false)
+		}
+	}
+
+	async function resetLink() {
+		if (
+			!confirm('Reset the team link? The old one stops working, and you send everyone the new one.')
+		)
+			return
+		setSaving(true)
+		try {
+			const link = await resetTeamLink(meeting.id)
+			setLinkNote(
+				`New link made, good until ${new Date(link.expiresAt).toLocaleDateString()}. Copy it to send it.`,
+			)
+			onChanged()
+		} catch {
+			setLinkNote('Could not reset the link. Try again.')
+		} finally {
+			setSaving(false)
+		}
+	}
+
+	async function remove() {
+		if (
+			!confirm(
+				`Remove “${meeting.title}”? Its team link stops working. You can restore it, as it was, for 30 days; then it's deleted for good with its files and recordings.`,
+			)
+		)
+			return
+		setSaving(true)
+		try {
+			await archiveMeeting(meeting.id)
+			if (onArchived) onArchived()
+			else onChanged()
+		} catch (error) {
+			alert(
+				error instanceof ApiError && error.status === 409
+					? 'A recording of this meeting is still running or saving. Stop it, wait a minute or two, then try again.'
+					: 'Could not remove it. Try again.',
+			)
 		} finally {
 			setSaving(false)
 		}
@@ -544,6 +591,18 @@ export function RoomSettings({
 			</div>
 
 			{note && <p className="text-xs text-muted">{note}</p>}
+
+			<div className="space-y-2 border-t border-line pt-4">
+				<div className="flex flex-wrap gap-2">
+					<button type="button" disabled={saving} onClick={resetLink} className={quietButton}>
+						Reset team link
+					</button>
+					<button type="button" disabled={saving} onClick={remove} className={quietButton}>
+						Remove meeting
+					</button>
+				</div>
+				{linkNote && <p className="text-xs text-muted">{linkNote}</p>}
+			</div>
 		</div>
 	)
 }

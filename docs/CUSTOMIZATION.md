@@ -49,7 +49,7 @@ Security and privacy details:
 
 Without `BRAND_*` overrides, the app uses the Core7 identity: a monochrome palette (neutral greys in light and dark, a graphite room board), Geist for interface text and headings, the Octa-7 mark with a lowercase Chakra Petch `core7` wordmark, and Core7 Meet's cobalt accent. Main buttons are ink on paper; the accent marks focus, selection, links and highlights. The palette lives as CSS variables in `src/styles.css`, and both fonts are self-hosted.
 
-The default favicons and app icons (`public/favicon.*`, `public/core7-icon.*`, `public/apple-touch-icon.png`, `public/android-chrome-*.png`) come from `node scripts/render-icons.mjs`. Setting `BRAND_LOGO_URL` swaps the page's icon links for your logo at runtime; the install icons listed in `public/site.webmanifest` stay as built, so replace those files in your build if you need them changed.
+The default favicons and app icons (`public/favicon.*`, `public/core7-icon.*`, `public/apple-touch-icon.png`, `public/android-chrome-*.png`) come from `node scripts/render-icons.mjs`. Setting `BRAND_NAME` and `BRAND_LOGO_URL` updates both the HTML page icon/title tags and `/site.webmanifest` at runtime so installed apps use your name and logo without rebuilding.
 
 ## Built-in themes & link-preview cards
 

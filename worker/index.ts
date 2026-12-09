@@ -33,7 +33,7 @@ import {
 } from './http'
 import { ownerAccount } from './owner'
 import { ownerApi, readOwner, startOwnerSession } from './owner-api'
-import { appPage, roomPage } from './preview'
+import { appPage, roomPage, webManifest } from './preview'
 import {
 	activeRecording,
 	addParticipant,
@@ -587,6 +587,8 @@ api.onError((error, c) => {
 })
 
 app.route('/api', api)
+
+app.get('/site.webmanifest', (c) => webManifest(c.env))
 
 /**
  * The app's built files. Their names carry a hash of their contents, so

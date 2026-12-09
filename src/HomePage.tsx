@@ -1,8 +1,6 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react'
 import {
-	ApiError,
 	type ArchivedMeeting,
-	archiveMeeting,
 	createMeeting,
 	deleteArchivedMeeting,
 	getMe,
@@ -10,7 +8,6 @@ import {
 	listArchivedMeetings,
 	listMeetings,
 	type Meeting,
-	resetTeamLink,
 	restoreMeeting,
 } from './api'
 import { parentLabel, useAppConfig } from './brand'
@@ -171,42 +168,7 @@ function NewMeetingForm() {
 }
 
 function MeetingRow({ meeting, onChanged }: { meeting: Meeting; onChanged: () => void }) {
-	const [linkNote, setLinkNote] = useState<string | null>(null)
 	const [settingsOpen, setSettingsOpen] = useState(false)
-
-	async function remove() {
-		if (
-			!confirm(
-				`Remove “${meeting.title}”? Its team link stops working. You can restore it, as it was, for 30 days; then it's deleted for good with its files and recordings.`,
-			)
-		)
-			return
-		try {
-			await archiveMeeting(meeting.id)
-			onChanged()
-		} catch (error) {
-			alert(
-				error instanceof ApiError && error.status === 409
-					? 'A recording of this meeting is still running or saving. Stop it, wait a minute or two, then try again.'
-					: 'Could not remove it. Try again.',
-			)
-		}
-	}
-
-	async function resetLink() {
-		if (
-			!confirm('Reset the team link? The old one stops working, and you send everyone the new one.')
-		)
-			return
-		try {
-			const link = await resetTeamLink(meeting.id)
-			setLinkNote(
-				`New link made, good until ${new Date(link.expiresAt).toLocaleDateString()}. Copy it to send it.`,
-			)
-		} catch {
-			setLinkNote('Could not reset the link. Try again.')
-		}
-	}
 
 	return (
 		<li className="space-y-2 p-3">
@@ -235,17 +197,8 @@ function MeetingRow({ meeting, onChanged }: { meeting: Meeting; onChanged: () =>
 			>
 				<summary className="cursor-pointer text-muted">Room settings</summary>
 				{settingsOpen && (
-					<div className="space-y-4 pt-3">
-						<RoomSettings meeting={meeting} onChanged={onChanged} />
-						<div className="flex flex-wrap gap-2">
-							<button type="button" onClick={resetLink} className={quietButton}>
-								Reset team link
-							</button>
-							<button type="button" onClick={remove} className={quietButton}>
-								Remove meeting
-							</button>
-						</div>
-						{linkNote && <p className="text-muted">{linkNote}</p>}
+					<div className="pt-3">
+						<RoomSettings meeting={meeting} onChanged={onChanged} onArchived={onChanged} />
 					</div>
 				)}
 			</details>
