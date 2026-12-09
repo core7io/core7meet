@@ -52,6 +52,9 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 	const reload = useCallback(async () => {
 		if (!meetingId) return
 		const room = await getRoom(meetingId)
+		if (location.pathname !== `/${room.meeting.name}`) {
+			history.replaceState(null, '', `/${room.meeting.name}`)
+		}
 		setState((current) => (current.kind === 'ready' ? { ...current, room } : current))
 	}, [meetingId])
 
@@ -308,7 +311,12 @@ export function RoomPage({ name, themeButton }: { name: string; themeButton: Rea
 							</button>
 						</header>
 						<div className="flex-1 overflow-y-auto p-5">
-							<RoomSettings meeting={room.meeting} initialRoom={room} onChanged={changed} />
+							<RoomSettings
+								meeting={room.meeting}
+								initialRoom={room}
+								onChanged={changed}
+								onArchived={() => location.assign('/')}
+							/>
 						</div>
 					</aside>
 				</div>

@@ -7,6 +7,32 @@ import { isBuiltinThemeId } from './themes'
  * for link previews; custom room backgrounds are never exposed publicly.
  */
 
+export function webManifest(env: Env): Response {
+	const { brand } = publicConfig(env)
+	const icons = brand.logo
+		? [{ src: brand.logo, sizes: 'any' }]
+		: [
+				{ src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+				{ src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+			]
+	return Response.json(
+		{
+			name: brand.name,
+			short_name: brand.name,
+			icons,
+			theme_color: '#09090b',
+			background_color: '#09090b',
+			display: 'standalone',
+		},
+		{
+			headers: {
+				'Content-Type': 'application/manifest+json; charset=utf-8',
+				'Cache-Control': 'no-cache',
+			},
+		},
+	)
+}
+
 export function appPage(env: Env, response: Response, requestUrl?: string) {
 	if (!requestUrl) return transformHtml(env, response)
 	const url = new URL(requestUrl)

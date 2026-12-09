@@ -970,9 +970,9 @@ describe('room link previews', () => {
 		'<!doctype html><html><head><title>Core7 Meet</title><meta name="application-name" content="Core7 Meet"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon-32x32.png"></head><body><div id="root"></div></body></html>'
 	const assets = {
 		fetch: async (request: Request) => {
-			if (new URL(request.url).pathname === '/site.webmanifest') {
-				return new Response('{"name":"Core7 Meet"}', {
-					headers: { 'Content-Type': 'application/manifest+json' },
+			if (new URL(request.url).pathname === '/robots.txt') {
+				return new Response('User-agent: *\n', {
+					headers: { 'Content-Type': 'text/plain' },
 				})
 			}
 			return new Response(app_html, { headers: { 'Content-Type': 'text/html' } })
@@ -1019,9 +1019,45 @@ describe('room link previews', () => {
 			expect(html).toContain(`<meta property="og:image" content="${ORIGIN}/cards/default.png">`)
 			expect(html).toContain('<meta property="og:title" content="Studio Meet">')
 		}
-		const manifest = await page('/site.webmanifest', brandedEnv)
-		expect(await manifest.text()).toBe('{"name":"Core7 Meet"}')
+		const robots = await page('/robots.txt', brandedEnv)
+		expect(await robots.text()).toBe('User-agent: *\n')
 		expect((await page('/api/nothing')).status).toBe(404)
+	})
+
+	it('serves a web app manifest reflecting the default or configured brand', async () => {
+		const defaults = await page('/site.webmanifest')
+		expect(defaults.status).toBe(200)
+		expect(defaults.headers.get('Content-Type')).toContain('application/manifest+json')
+		expect(defaults.headers.get('Cache-Control')).toBe('no-cache')
+		expect(await defaults.json()).toEqual({
+			name: 'Core7 Meet',
+			short_name: 'Core7 Meet',
+			icons: [
+				{ src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+				{ src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+			],
+			theme_color: '#09090b',
+			background_color: '#09090b',
+			display: 'standalone',
+		})
+
+		const brandedEnv = {
+			...env,
+			BRAND_NAME: 'Studio Meet',
+			BRAND_LOGO_URL: 'https://cdn.example.test/logo.png',
+		} as unknown as Env
+		const branded = await page('/site.webmanifest', brandedEnv)
+		expect(branded.status).toBe(200)
+		expect(branded.headers.get('Content-Type')).toContain('application/manifest+json')
+		expect(branded.headers.get('Cache-Control')).toBe('no-cache')
+		expect(await branded.json()).toEqual({
+			name: 'Studio Meet',
+			short_name: 'Studio Meet',
+			icons: [{ src: 'https://cdn.example.test/logo.png', sizes: 'any' }],
+			theme_color: '#09090b',
+			background_color: '#09090b',
+			display: 'standalone',
+		})
 	})
 })
 
