@@ -12,10 +12,11 @@
  * first browser is the owner: it adds a one-page PDF to the room mid-call,
  * presents it, checks the second browser draws it, then stops and removes it.
  *
- * Set CHROMIUM_PATH to use a particular browser; otherwise Playwright's.
+ * Uses CHROMIUM_PATH when set, then an installed Chromium or Google Chrome,
+ * then Playwright's.
  * Exits non-zero, with what failed, if any check fails.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const [invite, ownerFile] = process.argv.slice(2)
@@ -25,8 +26,11 @@ if (!invite) {
 }
 const ownerSession = ownerFile ? readFileSync(ownerFile, 'utf8').trim() : null
 
+const executablePath =
+	process.env.CHROMIUM_PATH ||
+	['/usr/bin/chromium', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path))
 const browser = await chromium.launch({
-	executablePath: process.env.CHROMIUM_PATH || undefined,
+	executablePath,
 	args: [
 		'--use-fake-ui-for-media-stream',
 		'--use-fake-device-for-media-stream',

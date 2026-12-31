@@ -36,7 +36,8 @@ const iconMarkup = existsSync(logoPath)
 	: ''
 
 const executablePath =
-	process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+	process.env.CHROMIUM_PATH ||
+	['/usr/bin/chromium', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path))
 const browser = await chromium.launch({ executablePath })
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
 
