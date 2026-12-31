@@ -117,7 +117,8 @@ writeFileSync(join(publicDir, 'favicon.svg'), faviconSvg)
 writeFileSync(join(publicDir, 'core7-icon.svg'), iconSvg)
 
 const executablePath =
-	process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+	process.env.CHROMIUM_PATH ||
+	['/usr/bin/chromium', '/usr/bin/google-chrome-stable'].find((path) => existsSync(path))
 const browser = await chromium.launch({ executablePath })
 
 try {
